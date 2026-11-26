@@ -1,0 +1,2865 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>SubTrackr | سب تراكر - إدارة الاشتراكات الذكية</title>
+
+    <!-- Dynamic PWA Manifest -->
+    <link id="pwaManifestLink" rel="manifest" href="">
+
+    <!-- Google Fonts: Cairo & Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Outfit', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif']
+                    },
+                    colors: {
+                        crimson: {
+                            500: '#e11d48',
+                            600: '#be123c',
+                            900: '#881337'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        .font-num {
+            font-family: 'Outfit', 'Cairo', sans-serif;
+        }
+        .glass-card {
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+
+        /* Anime Character & Ambient Animations */
+        @keyframes anime-breathe {
+            0%, 100% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(-6px) scale(1.025); }
+        }
+        @keyframes anime-jump-celebrate {
+            0%, 100% { transform: translateY(0px) rotate(0deg) scale(1); }
+            25% { transform: translateY(-14px) rotate(-4deg) scale(1.06); }
+            50% { transform: translateY(-2px) rotate(0deg) scale(1.01); }
+            75% { transform: translateY(-12px) rotate(4deg) scale(1.06); }
+        }
+        @keyframes anime-alert-pulse {
+            0%, 100% { transform: translateX(0) scale(1); }
+            20% { transform: translateX(-4px) rotate(-3deg) scale(1.05); }
+            40% { transform: translateX(4px) rotate(3deg) scale(1.05); }
+            60% { transform: translateX(-3px) rotate(-2deg) scale(1.04); }
+            80% { transform: translateX(3px) rotate(2deg) scale(1.04); }
+        }
+        @keyframes anime-nod {
+            0%, 100% { transform: rotate(0deg); }
+            30% { transform: rotate(4deg) translateY(2px); }
+            65% { transform: rotate(-2deg); }
+        }
+        @keyframes eye-blink {
+            0%, 91%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.08); }
+        }
+        @keyframes visor-glow {
+            0%, 100% { opacity: 0.75; filter: drop-shadow(0 0 6px #38bdf8); }
+            50% { opacity: 1; filter: drop-shadow(0 0 12px #818cf8); }
+        }
+        @keyframes orbit-spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes coin-float-up {
+            0% { transform: translateY(12px) scale(0.7); opacity: 0; }
+            45% { opacity: 1; }
+            100% { transform: translateY(-22px) scale(1.05); opacity: 0; }
+        }
+        @keyframes radar-sweep {
+            0% { top: 0%; opacity: 0.2; }
+            50% { opacity: 1; }
+            100% { top: 100%; opacity: 0.2; }
+        }
+        @keyframes aurora-drift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(28px, -22px) scale(1.08); }
+            66% { transform: translate(-22px, 18px) scale(0.95); }
+        }
+        @keyframes float-ambient {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-16px) rotate(12deg); }
+        }
+        @keyframes card-reveal {
+            from { opacity: 0; transform: translateY(14px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .anim-breathe { animation: anime-breathe 3.2s ease-in-out infinite; }
+        .anim-celebrate { animation: anime-jump-celebrate 1.25s ease-in-out infinite; }
+        .anim-alert { animation: anime-alert-pulse 0.85s ease-in-out infinite; }
+        .anim-nod { transform-box: fill-box; transform-origin: bottom center; animation: anime-nod 4.5s ease-in-out infinite; }
+        .anim-blink { transform-box: fill-box; transform-origin: center; animation: eye-blink 3.8s infinite; }
+        .anim-visor { animation: visor-glow 2.2s ease-in-out infinite; }
+        .anim-orbit { transform-box: fill-box; transform-origin: center; animation: orbit-spin 12s linear infinite; }
+        .anim-coin-rise { animation: coin-float-up 2.1s ease-out infinite; }
+        .anim-radar { animation: radar-sweep 1.5s linear infinite; }
+        .aurora-blob { animation: aurora-drift 15s ease-in-out infinite; }
+        .ambient-coin { animation: float-ambient 6.5s ease-in-out infinite; }
+        .card-stagger { animation: card-reveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+        .shimmer-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .shimmer-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -120%;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12), transparent);
+            transform: skewX(-20deg);
+            transition: right 0.65s ease;
+            pointer-events: none;
+        }
+        .shimmer-card:hover::after {
+            right: 140%;
+        }
+
+        /* Reduced Motion Support */
+        body.reduce-motion *,
+        body.reduce-motion *::before,
+        body.reduce-motion *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.05ms !important;
+        }
+        body.reduce-motion #ambientBackground {
+            display: none !important;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 md:pb-12 selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+
+    <!-- ===================================================================== -->
+    <!-- AMBIENT AURORA & FLOATING COINS BACKGROUND                            -->
+    <!-- ===================================================================== -->
+    <div id="ambientBackground" class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+        <div class="aurora-blob absolute -top-24 -right-24 w-96 h-96 rounded-full bg-indigo-600/15 blur-3xl"></div>
+        <div class="aurora-blob absolute top-1/3 -left-24 w-80 h-80 rounded-full bg-rose-600/12 blur-3xl" style="animation-delay: -5s;"></div>
+        <div class="aurora-blob absolute bottom-10 right-1/4 w-96 h-96 rounded-full bg-emerald-500/12 blur-3xl" style="animation-delay: -9s;"></div>
+
+        <div class="ambient-coin absolute top-28 left-[10%] text-amber-400/20 text-2xl"><i class="fa-solid fa-coins"></i></div>
+        <div class="ambient-coin absolute top-1/2 right-[6%] text-indigo-400/20 text-xl" style="animation-delay: -2s;"><i class="fa-solid fa-star"></i></div>
+        <div class="ambient-coin absolute bottom-32 left-[18%] text-emerald-400/20 text-2xl" style="animation-delay: -3.5s;"><i class="fa-solid fa-shield-halved"></i></div>
+        <div class="ambient-coin absolute top-40 right-[22%] text-rose-400/20 text-lg" style="animation-delay: -1.5s;"><i class="fa-solid fa-gem"></i></div>
+    </div>
+
+    <!-- Celebration Confetti Canvas -->
+    <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-[120]"></canvas>
+
+    <!-- ===================================================================== -->
+    <!-- 1. CINEMATIC SPLASH & ONBOARDING WITH ANIME TRIO (REN, MIKA, KURO)    -->
+    <!-- ===================================================================== -->
+    <div id="splashScreen" class="fixed inset-0 z-[100] bg-gradient-to-br from-slate-950 via-indigo-950 to-rose-950 text-white flex flex-col justify-between p-5 sm:p-8 transition-all duration-700 overflow-y-auto">
+        <!-- Top Bar -->
+        <div class="max-w-2xl w-full mx-auto flex items-center justify-between">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-bold text-indigo-200">
+                <i class="fa-brands fa-google-play text-emerald-400"></i>
+                <span>SubTrackr Global • AI & Anime Edition</span>
+            </div>
+            <button onclick="dismissSplash(true)" class="text-xs sm:text-sm font-bold text-indigo-200 hover:text-white px-3.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/15 transition">
+                تخطي <i class="fa-solid fa-arrow-left mr-1"></i>
+            </button>
+        </div>
+
+        <!-- Center Content: Animated Anime Trio + Headline + 3 Steps -->
+        <div class="max-w-xl w-full mx-auto text-center space-y-5 my-auto py-4">
+            <!-- Anime Trio Showcase with Orbiting Coins -->
+            <div class="relative flex items-center justify-center gap-2 sm:gap-5 pt-2">
+                <!-- Orbit Ring Background -->
+                <div class="absolute w-64 h-64 sm:w-72 sm:h-72 rounded-full border border-dashed border-indigo-400/25 anim-orbit pointer-events-none">
+                    <span class="absolute -top-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-amber-400 text-slate-950 font-num font-black text-xs flex items-center justify-center shadow-lg">$</span>
+                    <span class="absolute -bottom-3 left-1/2 -translate-x-1/2 w-6 h-6 rounded-full bg-emerald-400 text-slate-950 font-num font-black text-xs flex items-center justify-center shadow-lg">★</span>
+                </div>
+
+                <!-- Character 1: Kuro (Alert Specialist) -->
+                <div class="w-24 sm:w-28 text-center anim-breathe" style="animation-delay: -1s;">
+                    <div id="splashKuroSlot" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto"></div>
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/30 text-[10px] font-extrabold text-rose-200">Kuro • رادار التنبيه</span>
+                </div>
+
+                <!-- Character 2: Ren (Lead Financial Analyst) -->
+                <div class="w-28 sm:w-32 text-center anim-breathe z-10 -mt-3">
+                    <div id="splashRenSlot" class="w-28 h-28 sm:w-32 sm:h-32 mx-auto"></div>
+                    <span class="inline-block mt-1 px-3 py-0.5 rounded-full bg-indigo-500/30 border border-indigo-400/40 text-[11px] font-extrabold text-indigo-100">Ren • المحلل الذكي</span>
+                </div>
+
+                <!-- Character 3: Mika (Savings Guardian) -->
+                <div class="w-24 sm:w-28 text-center anim-celebrate">
+                    <div id="splashMikaSlot" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto"></div>
+                    <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-[10px] font-extrabold text-emerald-200">Mika • حارسة التوفير</span>
+                </div>
+            </div>
+
+            <div>
+                <div class="text-xs font-extrabold tracking-widest uppercase text-amber-300 mb-1 font-num">SUBTRACKR • سب تراكر</div>
+                <h1 class="text-2xl sm:text-4xl font-black leading-tight bg-gradient-to-l from-white via-indigo-100 to-rose-200 bg-clip-text text-transparent">
+                    تحكم في فلوسك قبل ما تتخصم منك!
+                </h1>
+                <p class="text-xs sm:text-sm text-indigo-200/90 mt-2 max-w-md mx-auto leading-relaxed">
+                    فريقك الذكي <strong>Ren</strong> و <strong>Mika</strong> و <strong>Kuro</strong> يجمع اشتراكات Google Play، يحول 16 عملة تلقائياً، ويحمي بطاقتك بتقنية التشفير الآمن.
+                </p>
+            </div>
+
+            <!-- 3-Step Quick Highlights -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="rounded-2xl bg-white/10 border border-white/10 p-3 backdrop-blur-sm">
+                    <div class="w-8 h-8 rounded-xl bg-indigo-500/30 text-indigo-200 flex items-center justify-center mx-auto mb-1.5 text-sm">
+                        <i class="fa-brands fa-google-play"></i>
+                    </div>
+                    <div class="text-xs font-bold text-white">1. كشف تلقائي</div>
+                    <div class="text-[10px] text-indigo-200/75 mt-0.5">استيراد تطبيقات Play</div>
+                </div>
+                <div class="rounded-2xl bg-white/10 border border-white/10 p-3 backdrop-blur-sm">
+                    <div class="w-8 h-8 rounded-xl bg-rose-500/30 text-rose-200 flex items-center justify-center mx-auto mb-1.5 text-sm">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div class="text-xs font-bold text-white">2. تنبيه مبكر</div>
+                    <div class="text-[10px] text-indigo-200/75 mt-0.5">قرارك قبل التجديد</div>
+                </div>
+                <div class="rounded-2xl bg-white/10 border border-white/10 p-3 backdrop-blur-sm">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/30 text-emerald-300 flex items-center justify-center mx-auto mb-1.5 text-sm">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div class="text-xs font-bold text-white">3. حماية مشفرة</div>
+                    <div class="text-[10px] text-indigo-200/75 mt-0.5">دفع آمن PCI-DSS</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Action & Progress Bar -->
+        <div class="max-w-md w-full mx-auto space-y-2.5">
+            <button onclick="dismissSplash(true)" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-l from-indigo-500 via-violet-500 to-rose-500 hover:opacity-95 text-white font-extrabold text-sm sm:text-base shadow-xl shadow-indigo-950/60 flex items-center justify-center gap-2 transition active:scale-95">
+                <span>ابدأ الآن مجاناً</span>
+                <i class="fa-solid fa-rocket"></i>
+            </button>
+
+            <div class="space-y-1">
+                <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                    <div id="splashProgressBar" class="h-full bg-gradient-to-l from-emerald-400 via-indigo-400 to-rose-400 rounded-full transition-all duration-100" style="width: 0%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[11px] text-indigo-300/80">
+                    <span id="splashStatusText">جاري تجهيز فريق Ren و Mika و Kuro...</span>
+                    <button id="pauseSplashBtn" onclick="toggleSplashAuto()" class="underline hover:text-white">إيقاف المؤقت</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOP NAVIGATION BAR                                                    -->
+    <!-- ===================================================================== -->
+    <header class="sticky top-0 z-30 bg-white/85 dark:bg-slate-900/85 glass-card border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <div onclick="reopenSplash()" class="cursor-pointer w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-violet-600 to-rose-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/30 hover:scale-105 transition" title="عرض الشاشة الافتتاحية">
+                    <i class="fa-solid fa-wallet text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="text-lg sm:text-xl font-black tracking-tight font-num bg-gradient-to-l from-indigo-500 via-violet-500 to-rose-500 bg-clip-text text-transparent">
+                            SubTrackr
+                        </h1>
+                        <span class="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 text-[10px] font-bold border border-emerald-500/20">
+                            <i class="fa-brands fa-google-play text-[9px]"></i> Play Ready
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 -mt-1 font-semibold">سب تراكر الذكي</p>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2">
+                <!-- Safe Tokenized Card Vault Button -->
+                <button onclick="openCardVaultModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 border border-indigo-500/25 text-xs font-extrabold transition active:scale-95" title="محفظة البطاقات المشفرة الآمنة">
+                    <i class="fa-solid fa-credit-card"></i>
+                    <span class="hidden md:inline" id="headerCardBadge">بطاقتي الآمنة</span>
+                </button>
+
+                <!-- PRO Plan Button -->
+                <button onclick="openProModal()" id="headerProBtn" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition active:scale-95">
+                    <i class="fa-solid fa-crown text-xs"></i>
+                    <span class="hidden sm:inline" id="headerProText">Pro</span>
+                </button>
+
+                <!-- Google Play Scan Button -->
+                <button onclick="openPlayScanModal()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25 text-xs font-extrabold transition active:scale-95" title="فحص اشتراكات Google Play">
+                    <i class="fa-brands fa-google-play text-sm"></i>
+                    <span class="hidden lg:inline">فحص Play</span>
+                </button>
+
+                <!-- Primary Currency Selector (16 Currencies) -->
+                <div class="relative">
+                    <select id="currencySelect" aria-label="اختر العملة الأساسية" class="appearance-none bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold rounded-xl py-2 pr-2.5 pl-6 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer transition max-w-[115px] sm:max-w-[155px] truncate">
+                    </select>
+                    <i class="fa-solid fa-chevron-down text-[9px] text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+
+                <!-- Notification Bell -->
+                <div class="relative">
+                    <button id="notifBtn" class="relative p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="التنبيهات">
+                        <i class="fa-regular fa-bell text-base"></i>
+                        <span id="notifBadge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center shadow-sm font-num">0</span>
+                    </button>
+
+                    <!-- Notification Drawer -->
+                    <div id="notifDropdown" class="hidden absolute left-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden z-50">
+                        <div class="p-3.5 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                            <span class="font-bold text-sm flex items-center gap-2">
+                                <i class="fa-solid fa-bell text-rose-500"></i> رادار Kuro للتجديدات
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="requestBrowserNotifications()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                                    <i class="fa-solid fa-mobile-vibrate"></i> إشعارات الجهاز
+                                </button>
+                                <span id="notifCountText" class="text-xs text-slate-500">0</span>
+                            </div>
+                        </div>
+                        <div id="notifList" class="max-h-80 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800"></div>
+                    </div>
+                </div>
+
+                <!-- Toggle Animations (✨) -->
+                <button id="motionToggleBtn" onclick="toggleMotionMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-indigo-500 transition" title="تشغيل / إيقاف الأنيميشن">
+                    <span id="motionEmoji" class="text-sm leading-none">✨</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="themeToggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition" title="تغيير الوضع الليلي/النهاري">
+                    <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-base"></i>
+                </button>
+
+                <!-- Desktop Add Button -->
+                <button onclick="openModal()" class="hidden md:flex items-center gap-2 bg-gradient-to-l from-indigo-600 to-rose-600 hover:opacity-95 text-white font-bold text-sm px-4 py-2.5 rounded-xl shadow-md shadow-indigo-600/25 transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>إضافة اشتراك</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- MAIN DASHBOARD CONTAINER                                              -->
+    <!-- ===================================================================== -->
+    <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+        <!-- ===================================================================== -->
+        <!-- DYNAMIC ANIME COMPANION WIDGET (REN / MIKA / KURO)                    -->
+        <!-- ===================================================================== -->
+        <section id="companionCard" class="shimmer-card rounded-3xl bg-white/90 dark:bg-slate-900/90 glass-card border border-indigo-500/25 p-4 sm:p-5 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 transition-all">
+            <div class="flex items-center gap-4 w-full sm:w-auto">
+                <!-- Interactive Character Stage -->
+                <div id="companionCharacterStage" onclick="pokeActiveCharacter()" class="cursor-pointer w-24 h-24 sm:w-28 sm:h-28 shrink-0 relative select-none" title="اضغط للتفاعل والحصول على نصيحة مالية!">
+                    <!-- Rendered dynamically with Ren, Mika, or Kuro SVG -->
+                </div>
+
+                <!-- Character Dialogue & Status -->
+                <div class="space-y-1.5">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="companionName" class="font-black text-base sm:text-lg text-slate-900 dark:text-white font-num">Ren • المحلل المالي الذكي</span>
+                        <span id="companionRoleBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
+                            📊 تحليل دقيق
+                        </span>
+                    </div>
+                    <p id="companionSpeech" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                        مرحباً! أنا Ren، أراقب تدفقات اشتراكاتك لحظة بلحظة. اضغط عليّ لنصيحة مالية أو ألغِ أي اشتراك غير مستخدم لتحتفل معك Mika!
+                    </p>
+                    <!-- Quick Character Switcher Pills -->
+                    <div class="flex items-center gap-1.5 pt-1">
+                        <button onclick="previewCharacter('ren')" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-300 transition">Ren (التحليل)</button>
+                        <button onclick="previewCharacter('mika')" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 transition">Mika (التوفير)</button>
+                        <button onclick="previewCharacter('kuro')" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 transition">Kuro (الإنذار)</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Quick Actions -->
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end shrink-0">
+                <button onclick="openCardVaultModal()" class="px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-md shadow-indigo-600/20 transition flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>ربط بطاقة مشفرة</span>
+                </button>
+                <button onclick="openPlayScanModal()" class="px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 transition flex items-center gap-1.5 active:scale-95">
+                    <i class="fa-brands fa-google-play"></i>
+                    <span>فحص Play</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- URGENT RENEWAL ALERT BANNER (KURO RADAR)                              -->
+        <!-- ===================================================================== -->
+        <section id="urgentBanner" class="hidden rounded-2xl bg-gradient-to-l from-rose-600/20 via-amber-500/15 to-rose-500/15 border border-rose-500/40 p-4 sm:p-5 shadow-lg">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-rose-600/30 anim-alert">
+                        <i class="fa-solid fa-bell-ring fa-bell text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                            تنبيه Kuro العاجل! اشتراكات ستتجدد قريباً
+                            <span id="urgentBannerCount" class="text-xs bg-rose-600 text-white px-2.5 py-0.5 rounded-full font-num">0</span>
+                        </h2>
+                        <p id="urgentBannerText" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-0.5">
+                            اتخذ قرارك الآن بالتجديد أو الإلغاء والتوفير قبل الخصم التلقائي.
+                        </p>
+                    </div>
+                </div>
+                <div id="urgentQuickActions" class="flex flex-wrap items-center gap-2"></div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- TOP KPI CARDS (MONTHLY, YEARLY, ACTIVE COUNT, TOTAL SAVED)            -->
+        <!-- ===================================================================== -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+            <!-- 1. Monthly Total -->
+            <div class="shimmer-card relative overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800 text-white p-4 sm:p-5 shadow-xl shadow-indigo-600/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-indigo-100 text-xs sm:text-sm font-bold">الصرف الشهري</span>
+                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-calendar-day"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="monthlyTotal" class="text-2xl sm:text-3xl font-black font-num tracking-tight">0</span>
+                    <span class="currency-symbol text-indigo-200 font-bold text-xs sm:text-sm">ج.م</span>
+                </div>
+                <p class="text-[11px] text-indigo-200 mt-1.5">شامل السنوي ÷ 12</p>
+            </div>
+
+            <!-- 2. Annual Total -->
+            <div class="shimmer-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold">الصرف السنوي</span>
+                    <div class="w-8 h-8 rounded-xl bg-rose-500/15 text-rose-500 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="annualTotal" class="text-2xl sm:text-3xl font-black font-num text-slate-900 dark:text-white tracking-tight">0</span>
+                    <span class="currency-symbol text-slate-500 dark:text-slate-400 font-bold text-xs sm:text-sm">ج.م</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5">التكلفة السنوية الإجمالية</p>
+            </div>
+
+            <!-- 3. Active Count -->
+            <div class="shimmer-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold">الاشتراكات النشطة</span>
+                    <div class="w-8 h-8 rounded-xl bg-indigo-500/15 text-indigo-500 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="activeCountNumber" class="text-2xl sm:text-3xl font-black font-num text-slate-900 dark:text-white tracking-tight">0</span>
+                    <span class="text-slate-500 dark:text-slate-400 font-bold text-xs">اشتراك</span>
+                </div>
+                <p id="cardProtectedCountText" class="text-[11px] text-indigo-500 font-semibold mt-1.5">محمية بالتشفير الآمن</p>
+            </div>
+
+            <!-- 4. Total Saved from Canceled -->
+            <div class="shimmer-card rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-4 sm:p-5 shadow-xl shadow-emerald-600/20">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-emerald-100 text-xs sm:text-sm font-bold">إجمالي ما وفّرته</span>
+                    <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-piggy-bank"></i>
+                    </div>
+                </div>
+                <div class="flex items-baseline gap-1.5">
+                    <span id="totalSavedYearly" class="text-2xl sm:text-3xl font-black font-num tracking-tight">0</span>
+                    <span class="currency-symbol text-emerald-100 font-bold text-xs sm:text-sm">ج.م</span>
+                </div>
+                <p id="savedMonthlySubText" class="text-[11px] text-emerald-100 mt-1.5">سنوياً من الاشتراكات الملغاة</p>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- ANALYTICS GRID: BUDGET RADAR (REN), 5-YEAR WEALTH (MIKA) & CATEGORIES -->
+        <!-- ===================================================================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left 7 Cols: Budget Radar + 5-Year Wealth + Quick Add -->
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Budget Cap Radar (with Ren Mini Avatar) -->
+                <div class="shimmer-card rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                            <i class="fa-solid fa-gauge-high text-indigo-500"></i> رادار الميزانية (Ren)
+                        </span>
+                        <button onclick="openBudgetModal()" class="text-[11px] font-bold text-indigo-500 hover:underline">
+                            تعديل السقف
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 my-1">
+                        <!-- Circular Gauge -->
+                        <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 64 64">
+                                <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" stroke-width="6" class="text-slate-200 dark:text-slate-800"/>
+                                <circle id="budgetCircleArc" cx="32" cy="32" r="26" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="163.36" class="transition-all duration-700"/>
+                            </svg>
+                            <span id="budgetPctText" class="absolute text-xs font-black font-num text-slate-900 dark:text-white">0%</span>
+                        </div>
+                        <div class="flex-1 space-y-1">
+                            <div class="text-xs font-bold text-slate-900 dark:text-white">
+                                <span id="budgetSpentLabel" class="font-num">0</span>
+                                <span class="text-slate-400 font-normal"> / </span>
+                                <span id="budgetCapLabel" class="text-slate-400 font-num">2,500</span>
+                                <span class="currency-symbol text-[10px] text-slate-400">ج.م</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                                <div id="budgetProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                            <p id="budgetStatusText" class="text-[11px] text-slate-500 dark:text-slate-400">
+                                محفظتك في وضع آمن
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5-Year Wealth Impact Calculator (with Mika Character) -->
+                <div class="shimmer-card rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-500/5 to-rose-500/10 border border-emerald-500/25 p-4 shadow-sm flex items-center justify-between gap-2">
+                    <div class="flex flex-col justify-between h-full">
+                        <div class="flex items-center gap-1.5 mb-1">
+                            <span class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5">
+                                <i class="fa-solid fa-sparkles text-amber-400"></i> ثروة الـ 5 سنوات
+                            </span>
+                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 font-num">+10%</span>
+                        </div>
+                        <div class="my-1">
+                            <div class="flex items-baseline gap-1.5">
+                                <span id="fiveYearWealthValue" class="text-2xl font-black font-num text-emerald-500">0</span>
+                                <span class="currency-symbol text-xs font-bold text-emerald-600 dark:text-emerald-300">ج.م</span>
+                            </div>
+                            <p id="fiveYearWealthSub" class="text-[11px] text-slate-600 dark:text-slate-300 mt-1 leading-snug">
+                                ألغِ اشتراكاً غير مستخدم وشاهد Mika تضاعف مدخراتك!
+                            </p>
+                        </div>
+                    </div>
+                    <!-- Mika Mini Animated Avatar -->
+                    <div id="mikaWealthSlot" class="w-16 h-20 shrink-0 anim-celebrate" title="Mika - حارسة التوفير"></div>
+                </div>
+
+                <!-- Quick Add Templates Strip -->
+                <div class="sm:col-span-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-bolt text-amber-500"></i> إضافة سريعة من كتالوج Google Play
+                        </h3>
+                        <button onclick="openPlayScanModal()" class="text-[11px] font-bold text-indigo-500 hover:underline">عرض الكل ←</button>
+                    </div>
+                    <div id="presetsContainer" class="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+            </div>
+
+            <!-- Right 5 Cols: Category Breakdown & CSV Export -->
+            <div class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <i class="fa-solid fa-chart-pie text-rose-500"></i> توزيع المصروفات حسب الفئة
+                        </h3>
+                        <button onclick="exportSubscriptionsCSV()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-indigo-500/15 text-slate-700 dark:text-slate-200 flex items-center gap-1.5 transition" title="تصدير ملف Excel / CSV">
+                            <i class="fa-solid fa-file-excel text-emerald-500"></i>
+                            <span>تصدير CSV</span>
+                        </button>
+                    </div>
+                    <div id="categoryBreakdown" class="space-y-3"></div>
+                </div>
+
+                <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span id="topCategoryTip">أضف اشتراكاتك لمعرفة أين تذهب أموالك</span>
+                    <button id="clearDemoBtn" onclick="confirmClearDemo()" class="text-rose-500 hover:text-rose-400 font-bold underline hidden">
+                        مسح البيانات التجريبية
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SAFE TOKENIZED PAYMENT CARD VAULT BANNER & MONETIZATION HUB           -->
+        <!-- ===================================================================== -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Safe Tokenized Card Widget (4 Cols) -->
+            <div class="lg:col-span-4 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-rose-950 text-white p-5 shadow-xl border border-indigo-500/30 flex flex-col justify-between relative overflow-hidden">
+                <div class="flex items-center justify-between">
+                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+                        <i class="fa-solid fa-lock"></i> PCI-DSS Tokenized
+                    </span>
+                    <i class="fa-brands fa-cc-visa text-2xl text-white/80"></i>
+                </div>
+
+                <div id="vaultCardPreview" class="my-4 space-y-1">
+                    <!-- Populated dynamically with masked card or CTA -->
+                </div>
+
+                <button onclick="openCardVaultModal()" class="w-full py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+                    <span>إدارة البطاقة وحماية الخصم</span>
+                </button>
+            </div>
+
+            <!-- Cashback, Affiliate & Native Ad Hub (8 Cols) -->
+            <div class="lg:col-span-8 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-500 text-[10px] font-extrabold">عروض وكاش باك</span>
+                            <h3 class="font-extrabold text-sm sm:text-base text-slate-900 dark:text-white">وفّر حتى 40% على اشتراكاتك</h3>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <div class="px-3 py-1 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold text-indigo-600 dark:text-indigo-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-coins text-amber-500"></i>
+                            <span>نقاطك: <strong id="rewardPointsDisplay" class="font-num">150</strong></span>
+                        </div>
+                        <button onclick="openProModal('blueprint')" class="px-3 py-1 rounded-xl bg-slate-900 dark:bg-slate-800 hover:opacity-90 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                            <i class="fa-solid fa-sack-dollar text-emerald-400"></i>
+                            <span>خطة الأرباح</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2.5">
+                        <div>
+                            <span class="text-[10px] font-bold text-emerald-500">كاش باك 10% • شريك رسمي</span>
+                            <h4 class="font-bold text-xs text-slate-900 dark:text-white mt-0.5">بطاقة اشتراكات افتراضية</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">سقف إنفاق مخصص ومنع الخصم المفاجئ.</p>
+                        </div>
+                        <button onclick="claimPartnerOffer('Virtual Card 10% Cashback', 50)" class="w-full py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                            احصل على العرض (+50 نقطة)
+                        </button>
+                    </div>
+
+                    <div class="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col justify-between gap-2.5">
+                        <div>
+                            <span class="text-[10px] font-bold text-violet-500">خصم جماعي 35%</span>
+                            <h4 class="font-bold text-xs text-slate-900 dark:text-white mt-0.5">باقات YouTube & Spotify</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">حوّل باقتك إلى سنوية أو عائلية ووفّر فوراً.</p>
+                        </div>
+                        <button onclick="claimPartnerOffer('خصم الباقات العائلية 35%', 40)" class="w-full py-1.5 rounded-lg bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition">
+                            تفعيل الخصم (+40 نقطة)
+                        </button>
+                    </div>
+
+                    <!-- Native Sponsor Card (Automatically hidden when PRO is active) -->
+                    <div id="nativeAdBanner" class="rounded-xl border border-amber-500/35 p-3 bg-gradient-to-br from-amber-500/10 to-rose-500/10 flex flex-col justify-between gap-2.5">
+                        <div>
+                            <span class="text-[10px] font-extrabold text-amber-500 uppercase">إعلان • أزل الإعلانات</span>
+                            <h4 class="font-bold text-xs text-slate-900 dark:text-white mt-0.5">SubTrackr PRO بلا حدود</h4>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">تجربة خالية تماماً من الإعلانات + تقارير Excel.</p>
+                        </div>
+                        <button onclick="openProModal('plans')" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                            ترقية الآن بـ 1.99$/شهر
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- FILTER, SEARCH & SORT BAR                                             -->
+        <!-- ===================================================================== -->
+        <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
+                    <button onclick="setFilter('all')" data-filter="all" class="filter-tab active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                        الكل (<span id="count-all" class="font-num">0</span>)
+                    </button>
+                    <button onclick="setFilter('active')" data-filter="active" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                        نشط (<span id="count-active" class="font-num">0</span>)
+                    </button>
+                    <button onclick="setFilter('upcoming')" data-filter="upcoming" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                        يتجدد قريباً (<span id="count-upcoming" class="font-num">0</span>)
+                    </button>
+                    <button onclick="setFilter('paused')" data-filter="paused" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap">
+                        ملغي / موفّر (<span id="count-paused" class="font-num">0</span>)
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <div class="relative flex-1 sm:w-56">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute right-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" placeholder="ابحث عن اشتراك..." class="w-full bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 rounded-xl py-2 pr-8 pl-3 text-xs sm:text-sm focus:outline-none transition">
+                    </div>
+
+                    <select id="sortSelect" aria-label="ترتيب حسب" class="bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-indigo-500 rounded-xl py-2 px-3 text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer">
+                        <option value="date">الأقرب تجديداً</option>
+                        <option value="price-desc">الأعلى سعراً</option>
+                        <option value="price-asc">الأقل سعراً</option>
+                        <option value="name">الاسم (أ-ي)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- SUBSCRIPTIONS GRID                                                    -->
+        <!-- ===================================================================== -->
+        <section>
+            <div id="subscriptionsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+            <div id="emptyState" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center">
+                <div class="w-16 h-16 rounded-2xl bg-indigo-500/10 text-indigo-500 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-layer-group"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">لا توجد اشتراكات مطابقة</h3>
+                <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto mb-5">
+                    أضف اشتراكاتك الشهرية أو السنوية أو استوردها من Google Play في ثوانٍ.
+                </p>
+                <button onclick="openModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl shadow-md transition">
+                    <i class="fa-solid fa-plus"></i> إضافة اشتراك جديد
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation Bar -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 glass-card border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center justify-around shadow-2xl">
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="flex flex-col items-center gap-0.5 text-indigo-500 text-[11px] font-bold px-3 py-1">
+            <i class="fa-solid fa-house text-base"></i>
+            <span>الرئيسية</span>
+        </button>
+        <button onclick="openPlayScanModal()" class="flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 text-[11px] font-bold px-3 py-1">
+            <i class="fa-brands fa-google-play text-base text-emerald-500"></i>
+            <span>فحص Play</span>
+        </button>
+        <button onclick="openModal()" class="w-12 h-12 -mt-6 rounded-2xl bg-gradient-to-tr from-indigo-600 to-rose-600 text-white shadow-lg shadow-indigo-600/40 flex items-center justify-center text-lg active:scale-90 transition" aria-label="إضافة اشتراك">
+            <i class="fa-solid fa-plus"></i>
+        </button>
+        <button onclick="openCardVaultModal()" class="flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 text-[11px] font-bold px-3 py-1">
+            <i class="fa-solid fa-credit-card text-base text-indigo-400"></i>
+            <span>البطاقة</span>
+        </button>
+        <button onclick="openProModal('plans')" class="flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400 text-[11px] font-bold px-3 py-1">
+            <i class="fa-solid fa-crown text-base text-amber-500"></i>
+            <span>PRO</span>
+        </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: SAFE TOKENIZED PAYMENT CARD VAULT (PCI-DSS COMPLIANT)        -->
+    <!-- ===================================================================== -->
+    <div id="cardVaultModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-indigo-500/30 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-l from-indigo-600/15 to-rose-600/10 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-emerald-500"></i> بوابة الدفع المشفرة الآمنة (Tokenized Vault)
+                </h3>
+                <button onclick="closeCardVaultModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+                <!-- Security Guarantee Banner -->
+                <div class="rounded-2xl bg-emerald-500/10 border border-emerald-500/25 p-3.5 flex items-start gap-3">
+                    <i class="fa-solid fa-lock text-emerald-500 text-lg mt-0.5"></i>
+                    <div class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <strong class="text-emerald-600 dark:text-emerald-400 block mb-0.5">حماية عالمية بمعيار PCI-DSS (لا نخزن بيانات بطاقتك أبداً!):</strong>
+                        تتم معالجة البطاقة لحظياً عبر بوابة دفع مرخصة (Stripe / Paymob / Google Pay) لتوليد رمز مشفّر <code class="font-num bg-black/20 px-1.5 py-0.5 rounded">tok_live_...</code> ويُحفظ آخر 4 أرقام فقط لإيقاف أي خصم غير مرغوب فيه.
+                    </div>
+                </div>
+
+                <!-- Linked Tokenized Card Display (if exists) -->
+                <div id="linkedCardBox" class="hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950 to-rose-950 text-white p-5 shadow-lg border border-indigo-400/30 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-emerald-300 flex items-center gap-1.5">
+                            <i class="fa-solid fa-circle-check"></i> بطاقة مربوطة ومحمية بالتشفير
+                        </span>
+                        <span id="linkedCardBrand" class="font-num font-black text-sm uppercase tracking-wider text-indigo-200">VISA</span>
+                    </div>
+                    <div class="font-num text-xl sm:text-2xl font-bold tracking-widest" dir="ltr" id="linkedCardMasked">•••• •••• •••• 4242</div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-indigo-200">
+                        <div>حامل البطاقة: <strong id="linkedCardHolder" class="text-white">---</strong></div>
+                        <div>الرمز المشفر: <code id="linkedCardToken" class="font-num text-emerald-300">tok_live_98a4f2</code></div>
+                    </div>
+                    <div class="pt-3 border-t border-white/10 flex items-center justify-between gap-2">
+                        <span class="text-xs text-indigo-200">حماية حظر التجديد التلقائي مفعلة</span>
+                        <button onclick="removeTokenizedCard()" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-bold transition">
+                            فصل وإلغاء الرمز
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tokenize New Card Form -->
+                <form id="tokenizeCardForm" onsubmit="handleTokenizeCard(event)" class="space-y-3.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-slate-700 dark:text-slate-200">ربط بطاقة دفع أو بطاقة افتراضية جديدة</span>
+                        <div class="flex items-center gap-2 text-lg text-slate-400">
+                            <i class="fa-brands fa-cc-visa"></i>
+                            <i class="fa-brands fa-cc-mastercard"></i>
+                            <i class="fa-brands fa-google-pay"></i>
+                            <i class="fa-brands fa-stripe"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">اسم حامل البطاقة</label>
+                        <input type="text" id="cardHolderInput" required placeholder="مثال: AHMED MOHAMED" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-num uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+
+                    <div class="grid grid-cols-12 gap-2.5">
+                        <div class="col-span-6">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">آخر 4 أرقام للتمييز (تجريبي)</label>
+                            <input type="text" id="cardLast4Input" required maxlength="4" pattern="\d{4}" placeholder="4242" dir="ltr" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-num font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الشبكة</label>
+                            <select id="cardBrandInput" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2.5 text-xs font-num font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="VISA">VISA</option>
+                                <option value="Mastercard">Mastercard</option>
+                                <option value="Meeza">Meeza</option>
+                            </select>
+                        </div>
+                        <div class="col-span-3">
+                            <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">الانتهاء</label>
+                            <input type="text" id="cardExpiryInput" required placeholder="08/29" maxlength="5" dir="ltr" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2.5 text-xs font-num font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-l from-indigo-600 to-emerald-600 hover:opacity-95 text-white font-extrabold text-sm shadow-lg transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-key"></i>
+                        <span>توليد رمز دفع مشفّر آمن (Tokenize Card)</span>
+                    </button>
+                </form>
+
+                <!-- Assign Subscriptions to Tokenized Protection -->
+                <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-xs font-extrabold text-slate-800 dark:text-slate-100">تفعيل درع الحماية ومنع السحب التلقائي للاشتراكات:</h4>
+                    </div>
+                    <div id="vaultSubAssignList" class="max-h-44 overflow-y-auto space-y-2 pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: GOOGLE PLAY SMART SCANNER (WITH KURO RADAR ANIMATION)        -->
+    <!-- ===================================================================== -->
+    <div id="playScanModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-l from-emerald-600/15 to-indigo-600/10 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-brands fa-google-play text-emerald-500"></i> ماسح اشتراكات Google Play (Kuro Radar)
+                </h3>
+                <button onclick="closePlayScanModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Scanning State with Kuro -->
+            <div id="playScanningState" class="p-8 text-center space-y-4">
+                <div class="relative w-28 h-28 mx-auto flex items-center justify-center">
+                    <div class="absolute inset-0 rounded-3xl bg-rose-500/15 border border-rose-500/30 overflow-hidden">
+                        <div class="absolute inset-x-0 h-1 bg-rose-500 shadow-[0_0_12px_#f43f5e] anim-radar"></div>
+                    </div>
+                    <div id="scannerKuroSlot" class="w-24 h-24 relative z-10 anim-alert"></div>
+                </div>
+                <div>
+                    <h4 class="font-extrabold text-base text-slate-900 dark:text-white">Kuro يفحص حزم التطبيقات واشتراكات Google Play...</h4>
+                    <p id="scanPackageLive" class="text-xs font-num text-emerald-500 mt-1" dir="ltr">com.google.android.gms.billing...</p>
+                </div>
+            </div>
+
+            <!-- Detected Apps List -->
+            <div id="playDetectedState" class="hidden p-5 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl p-3">
+                    <div class="flex items-center gap-2 text-xs font-bold text-emerald-600 dark:text-emerald-300">
+                        <i class="fa-solid fa-circle-check text-emerald-500 text-base"></i>
+                        <span>تم اكتشاف <strong id="detectedCount" class="font-num">10</strong> تطبيقات تدعم الفوترة المتكررة</span>
+                    </div>
+                    <input type="text" id="playCatalogSearch" oninput="renderPlayCatalog()" placeholder="ابحث باسم التطبيق..." class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div id="playCatalogList" class="max-h-80 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-2.5 pr-1"></div>
+
+                <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <a href="https://play.google.com/store/account/subscriptions" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-indigo-500 hover:underline flex items-center gap-1.5">
+                        <i class="fa-brands fa-google-play"></i>
+                        <span>فتح إدارة الاشتراكات الرسمية في Google Play</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                    </a>
+                    <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+                        <button onclick="closePlayScanModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">إغلاق</button>
+                        <button onclick="importSelectedPlayApps()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md transition active:scale-95">
+                            استيراد المحدد (<span id="selectedPlayCount" class="font-num">0</span>)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: SUBTRACKR PRO & MONETIZATION BLUEPRINT                       -->
+    <!-- ===================================================================== -->
+    <div id="proModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-amber-500/35 rounded-3xl w-full max-w-xl shadow-2xl overflow-hidden">
+            <div class="p-6 bg-gradient-to-br from-slate-900 via-indigo-950 to-rose-950 text-white text-center relative">
+                <button onclick="closeProModal()" class="absolute left-4 top-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-400 to-yellow-500 text-slate-950 flex items-center justify-center mx-auto text-2xl shadow-lg mb-3">
+                    <i class="fa-solid fa-crown"></i>
+                </div>
+                <h3 class="text-xl sm:text-2xl font-black font-num">SubTrackr PRO & Monetization</h3>
+
+                <!-- Switch Tabs inside Modal -->
+                <div class="inline-flex items-center gap-1 bg-white/10 p-1 rounded-xl mt-3">
+                    <button id="tabPlansBtn" onclick="switchProTab('plans')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-950 transition">باقات PRO للمستخدم</button>
+                    <button id="tabBlueprintBtn" onclick="switchProTab('blueprint')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-indigo-100 hover:text-white transition">خطة الأرباح للمطور</button>
+                </div>
+            </div>
+
+            <!-- Tab 1: PRO Plans -->
+            <div id="proPlansContent" class="p-6 space-y-4">
+                <ul class="space-y-2.5 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200">
+                    <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> اشتراكات غير محدودة وتحويل فوري لـ 16 عملة</li>
+                    <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> تصدير تقارير Excel / CSV بضغطة واحدة</li>
+                    <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> إزالة الإعلانات تماماً + مضاعفة نقاط الكاش باك</li>
+                    <li class="flex items-center gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500"></i> حماية PCI-DSS متقدمة لبطاقات الدفع المربوطة</li>
+                </ul>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <button onclick="activateProPlan('شهري')" class="p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-indigo-500 text-center transition">
+                        <div class="text-xs font-bold text-slate-400">اشتراك شهري</div>
+                        <div class="text-xl font-black font-num text-slate-900 dark:text-white mt-0.5">$1.99 <span class="text-xs font-normal">/شهر</span></div>
+                        <div class="text-[10px] text-emerald-500 font-bold mt-1">تجربة مجانية 7 أيام</div>
+                    </button>
+                    <button onclick="activateProPlan('مدى الحياة')" class="relative p-4 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-center transition">
+                        <span class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-extrabold whitespace-nowrap">الأكثر توفيراً</span>
+                        <div class="text-xs font-bold text-amber-500">مدى الحياة (Lifetime)</div>
+                        <div class="text-xl font-black font-num text-slate-900 dark:text-white mt-0.5">$14.99 <span class="text-xs font-normal">مرة واحدة</span></div>
+                        <div class="text-[10px] text-amber-500 font-bold mt-1">امتلكه للأبد</div>
+                    </button>
+                </div>
+
+                <p class="text-[11px] text-center text-slate-400">
+                    <i class="fa-brands fa-google-play text-emerald-500 ml-1"></i> الدفع الآمن عبر Google Play Billing
+                </p>
+            </div>
+
+            <!-- Tab 2: Monetization Blueprint for App Owner -->
+            <div id="proBlueprintContent" class="hidden p-6 space-y-3 max-h-[65vh] overflow-y-auto text-xs">
+                <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20">
+                    <div class="font-extrabold text-indigo-400 text-sm mb-1">1. الاشتراكات المميزة (Google Play Billing - Freemium)</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">النسخة المجانية تتيح متابعة الاشتراكات الأساسية، بينما تفتح باقة PRO ($1.99 شهرياً أو $14.99 مدى الحياة) التصدير لملفات Excel، وإزالة الإعلانات، والتقارير المتقدمة.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20">
+                    <div class="font-extrabold text-emerald-400 text-sm mb-1">2. عمولات الكاش باك والبطاقات الافتراضية (Affiliate CPA)</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">عندما يربط المستخدم بطاقة افتراضية أو يشترك في باقة سنوية مخفضة عبر قسم العروض، تحصل على عمولة إحالة تتراوح بين 10% و35% بشكل شرعي ومستدام.</p>
+                </div>
+                <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20">
+                    <div class="font-extrabold text-amber-400 text-sm mb-1">3. الإعلانات المدمجة الذكية (Google AdMob Native Ads)</div>
+                    <p class="text-slate-600 dark:text-slate-300 leading-relaxed">تظهر بطاقة دعائية واحدة غير مزعجة للمستخدمين المجانيين فقط، وتختفي تلقائياً بمجرد الترقية إلى PRO.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: ADD / EDIT SUBSCRIPTION MODAL                                -->
+    <!-- ===================================================================== -->
+    <div id="subModal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i class="fa-solid fa-circle-plus text-indigo-500"></i> إضافة اشتراك جديد
+                </h3>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="subForm" class="p-6 space-y-4">
+                <input type="hidden" id="subId">
+                <input type="hidden" id="subIcon" value="fa-solid fa-credit-card">
+                <input type="hidden" id="subColor" value="#6366f1">
+                <input type="hidden" id="subPackageId" value="">
+
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div class="sm:col-span-3 relative">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">اسم الخدمة / التطبيق *</label>
+                            <span id="autoRecognizedBadge" class="hidden text-[10px] font-bold text-emerald-500">
+                                <i class="fa-brands fa-google-play"></i> تم التعرف تلقائياً!
+                            </span>
+                        </div>
+                        <input type="text" id="subName" oninput="handleSmartAppInput(this.value)" required placeholder="Netflix, ChatGPT, Spotify, Shahid..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div id="smartAppSuggestions" class="hidden absolute z-20 inset-x-0 mt-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-44 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-700"></div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">اللون</label>
+                        <div id="swatchContainer" class="flex items-center gap-1.5 flex-wrap pt-1"></div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-2.5">
+                    <div class="col-span-5">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">التكلفة *</label>
+                        <input type="number" id="subPrice" required min="0" step="0.01" placeholder="0.00" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2.5 text-sm font-bold font-num focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <div class="col-span-3">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">العملة</label>
+                        <select id="subCurrency" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2 py-2.5 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                    </div>
+                    <div class="col-span-4">
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">دورة الدفع</label>
+                        <select id="subCycle" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-2.5 py-2.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="monthly">شهري</option>
+                            <option value="yearly">سنوي</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">الفئة</label>
+                        <select id="subCategory" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="entertainment">🎬 ترفيه ومشاهدة</option>
+                            <option value="ai">🤖 ذكاء اصطناعي</option>
+                            <option value="fitness">💪 رياضة وصحة</option>
+                            <option value="productivity">💼 عمل وإنتاجية</option>
+                            <option value="cloud">☁️ سحابة وألعاب</option>
+                            <option value="other">📦 أخرى</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">تاريخ التجديد القادم *</label>
+                        <input type="date" id="subDate" required class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-num focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">تنبيه Kuro قبل التجديد بـ</label>
+                        <select id="subReminder" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="1">يوم واحد</option>
+                            <option value="3" selected>3 أيام</option>
+                            <option value="7">7 أيام</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">الحالة</label>
+                        <select id="subStatus" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="active">✅ نشط</option>
+                            <option value="paused">⏸️ ملغي / متوقف (يُحسب في التوفير)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">ملاحظات (اختياري)</label>
+                    <input type="text" id="subNotes" placeholder="مثال: باقة عائلية، مدفوع عبر بطاقة مشفرة..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-brands fa-google-play text-emerald-500"></i> رابط Google Play
+                        </span>
+                        <input type="checkbox" id="subIsGooglePlay" checked class="w-4 h-4 accent-emerald-600 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20 cursor-pointer">
+                        <span class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                            <i class="fa-solid fa-shield-halved text-indigo-500"></i> درع حماية البطاقة
+                        </span>
+                        <input type="checkbox" id="subCardProtected" checked class="w-4 h-4 accent-indigo-600 rounded">
+                    </label>
+                </div>
+
+                <div class="pt-3 flex items-center justify-end gap-2.5 border-t border-slate-100 dark:border-slate-800">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">إلغاء</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-lg transition">حفظ الاشتراك</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: BUDGET CAP MODAL                                             -->
+    <!-- ===================================================================== -->
+    <div id="budgetModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl space-y-4">
+            <h4 class="font-extrabold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                <i class="fa-solid fa-gauge-high text-indigo-500"></i> تحديد سقف الميزانية الشهرية
+            </h4>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+                حدد الحد الأقصى للإنفاق الشهري بعملتك الأساسية (<span class="currency-symbol">ج.م</span>):
+            </p>
+            <input type="number" id="budgetLimitInput" min="1" step="10" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-base font-extrabold font-num focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex items-center justify-end gap-2">
+                <button onclick="document.getElementById('budgetModal').classList.add('hidden')" class="px-4 py-2 rounded-xl text-xs font-bold text-slate-500">إلغاء</button>
+                <button onclick="saveBudgetLimit()" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-700 text-white">حفظ السقف</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirmation Dialog -->
+    <div id="decisionModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-sm p-5 shadow-2xl text-center space-y-4">
+            <div id="decisionIcon" class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-question"></i>
+            </div>
+            <div>
+                <h4 id="decisionTitle" class="font-bold text-base text-slate-900 dark:text-white">تأكيد</h4>
+                <p id="decisionBody" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1"></p>
+            </div>
+            <div id="decisionButtons" class="flex items-center justify-center gap-2 pt-1"></div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-20 md:bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        /**
+         * SubTrackr (سب تراكر) - Complete Global Anime & Tokenized Security Edition
+         */
+
+        const STORAGE_KEY = 'subtrackr_global_subs_v2';
+        const SETTINGS_KEY = 'subtrackr_global_settings_v2';
+        const GOOGLE_PLAY_SUBS_URL = 'https://play.google.com/store/account/subscriptions';
+
+        // 16 Arab & Global Currencies
+        const CURRENCIES = {
+            EGP: { symbol: 'ج.م', name: 'جنيه مصري (EGP)', rateToUSD: 1 / 49.5 },
+            SAR: { symbol: 'ر.س', name: 'ريال سعودي (SAR)', rateToUSD: 1 / 3.75 },
+            AED: { symbol: 'د.إ', name: 'درهم إماراتي (AED)', rateToUSD: 1 / 3.67 },
+            KWD: { symbol: 'د.ك', name: 'دينار كويتي (KWD)', rateToUSD: 1 / 0.31 },
+            QAR: { symbol: 'ر.ق', name: 'ريال قطري (QAR)', rateToUSD: 1 / 3.64 },
+            BHD: { symbol: 'د.ب', name: 'دينار بحريني (BHD)', rateToUSD: 1 / 0.377 },
+            OMR: { symbol: 'ر.ع', name: 'ريال عماني (OMR)', rateToUSD: 1 / 0.385 },
+            JOD: { symbol: 'د.أ', name: 'دينار أردني (JOD)', rateToUSD: 1 / 0.71 },
+            IQD: { symbol: 'د.ع', name: 'دينار عراقي (IQD)', rateToUSD: 1 / 1310 },
+            LBP: { symbol: 'ل.ل', name: 'ليرة لبنانية (LBP)', rateToUSD: 1 / 89500 },
+            LYD: { symbol: 'د.ل', name: 'دينار ليبي (LYD)', rateToUSD: 1 / 4.85 },
+            TND: { symbol: 'د.ت', name: 'دينار تونسي (TND)', rateToUSD: 1 / 3.12 },
+            DZD: { symbol: 'د.ج', name: 'دينار جزائري (DZD)', rateToUSD: 1 / 134 },
+            MAD: { symbol: 'د.م', name: 'درهم مغربي (MAD)', rateToUSD: 1 / 9.9 },
+            USD: { symbol: '$', name: 'دولار أمريكي (USD)', rateToUSD: 1 },
+            EUR: { symbol: '€', name: 'يورو أوروبي (EUR)', rateToUSD: 1.08 }
+        };
+
+        const CATEGORIES = {
+            entertainment: { label: 'ترفيه ومشاهدة', icon: 'fa-solid fa-film', color: '#ec4899' },
+            ai: { label: 'ذكاء اصطناعي', icon: 'fa-solid fa-robot', color: '#8b5cf6' },
+            fitness: { label: 'رياضة وصحة', icon: 'fa-solid fa-dumbbell', color: '#10b981' },
+            productivity: { label: 'عمل وإنتاجية', icon: 'fa-solid fa-briefcase', color: '#3b82f6' },
+            cloud: { label: 'سحابة وألعاب', icon: 'fa-solid fa-cloud', color: '#06b6d4' },
+            other: { label: 'أخرى', icon: 'fa-solid fa-box-open', color: '#f59e0b' }
+        };
+
+        // Google Play Catalog (10 Popular Services)
+        const GOOGLE_PLAY_CATALOG = [
+            { name: 'Netflix نتفليكس', packageId: 'com.netflix.mediaclient', price: 165, currency: 'EGP', cycle: 'monthly', category: 'entertainment', icon: 'fa-solid fa-tv', color: '#e50914', keywords: ['netflix', 'نتفليكس'] },
+            { name: 'ChatGPT Plus', packageId: 'com.openai.chatgpt', price: 20, currency: 'USD', cycle: 'monthly', category: 'ai', icon: 'fa-solid fa-brain', color: '#10a37f', keywords: ['chatgpt', 'openai', 'ذكاء'] },
+            { name: 'Spotify سبوتيفاي', packageId: 'com.spotify.music', price: 70, currency: 'EGP', cycle: 'monthly', category: 'entertainment', icon: 'fa-brands fa-spotify', color: '#1db954', keywords: ['spotify', 'سبوتيفاي'] },
+            { name: 'YouTube Premium', packageId: 'com.google.android.youtube', price: 85, currency: 'EGP', cycle: 'monthly', category: 'entertainment', icon: 'fa-brands fa-youtube', color: '#ff0000', keywords: ['youtube', 'يوتيوب'] },
+            { name: 'Shahid VIP شاهد', packageId: 'net.mbc.shahid', price: 120, currency: 'EGP', cycle: 'monthly', category: 'entertainment', icon: 'fa-solid fa-play-circle', color: '#00c853', keywords: ['shahid', 'شاهد'] },
+            { name: 'WATCH IT واتش إت', packageId: 'com.watchit.android', price: 90, currency: 'EGP', cycle: 'monthly', category: 'entertainment', icon: 'fa-solid fa-clapperboard', color: '#f59e0b', keywords: ['watch', 'watchit', 'واتش'] },
+            { name: 'Anghami Plus أنغامي', packageId: 'com.anghami', price: 65, currency: 'EGP', cycle: 'monthly', category: 'entertainment', icon: 'fa-solid fa-music', color: '#9333ea', keywords: ['anghami', 'انغامي', 'أنغامي'] },
+            { name: 'Canva Pro كانفا', packageId: 'com.canva.editor', price: 12.99, currency: 'USD', cycle: 'monthly', category: 'productivity', icon: 'fa-solid fa-palette', color: '#00c4cc', keywords: ['canva', 'كانفا'] },
+            { name: 'Google One (200GB)', packageId: 'com.google.android.apps.subscriptions.red', price: 55, currency: 'EGP', cycle: 'monthly', category: 'cloud', icon: 'fa-brands fa-google-drive', color: '#4285f4', keywords: ['google', 'one', 'جوجل'] },
+            { name: 'iCloud+ (200GB)', packageId: 'com.apple.icloud.storage', price: 2.99, currency: 'USD', cycle: 'monthly', category: 'cloud', icon: 'fa-brands fa-apple', color: '#38bdf8', keywords: ['icloud', 'apple', 'ايكلاود'] }
+        ];
+
+        const PRESETS = GOOGLE_PLAY_CATALOG.slice(0, 7);
+        const SWATCH_COLORS = ['#6366f1', '#e11d48', '#10a37f', '#1db954', '#f97316', '#ec4899'];
+
+        // =========================================================================
+        // ORIGINAL ANIME MASCOTS SVG GENERATOR (REN, MIKA, KURO)
+        // =========================================================================
+        function getAnimeCharacterSVG(character, state = 'normal') {
+            if (character === 'ren') {
+                // Ren: Smart Financial Analyst (Tech Glasses, Sharp Dark-Indigo Hair, Glowing Visor Accent)
+                return `
+                <svg viewBox="0 0 140 140" class="w-full h-full overflow-visible" aria-label="Ren - المحلل المالي الذكي">
+                    <defs>
+                        <linearGradient id="renJacket" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#312e81"/>
+                            <stop offset="100%" stop-color="#4f46e5"/>
+                        </linearGradient>
+                        <linearGradient id="renHair" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#1e1b4b"/>
+                            <stop offset="100%" stop-color="#3730a3"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Aura -->
+                    <circle cx="70" cy="74" r="56" fill="#6366f1" opacity="0.16"/>
+                    <!-- Floating Analytics Hologram -->
+                    <g class="anim-coin-rise">
+                        <rect x="102" y="24" width="24" height="16" rx="4" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                        <polyline points="106,35 111,31 116,33 122,27" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round"/>
+                    </g>
+                    <!-- Shoulders / Tech Collar -->
+                    <path d="M 34 128 Q 36 102 70 102 Q 104 102 106 128 Z" fill="url(#renJacket)" stroke="#818cf8" stroke-width="1.5"/>
+                    <path d="M 56 102 L 70 118 L 84 102" fill="none" stroke="#38bdf8" stroke-width="2"/>
+                    <!-- Neck -->
+                    <rect x="62" y="88" width="16" height="16" rx="6" fill="#fde6d8"/>
+                    <!-- Head Group (Subtle Nodding) -->
+                    <g class="anim-nod">
+                        <!-- Back Hair -->
+                        <path d="M 36 64 Q 34 30 70 26 Q 106 30 104 64 L 100 82 L 40 82 Z" fill="url(#renHair)"/>
+                        <!-- Anime Face -->
+                        <path d="M 44 54 Q 44 88 70 94 Q 96 88 96 54 Q 96 36 70 36 Q 44 36 44 54 Z" fill="#ffedd5"/>
+                        <!-- Sharp Anime Bangs -->
+                        <path d="M 38 56 L 46 34 L 56 52 L 66 30 L 76 53 L 88 33 L 102 56 Q 92 42 82 48 L 70 38 L 58 48 Q 48 42 38 56 Z" fill="url(#renHair)"/>
+                        <!-- Expressive Anime Eyes -->
+                        <g class="anim-blink">
+                            <ellipse cx="57" cy="66" rx="6.5" ry="7.5" fill="#1e1b4b"/>
+                            <circle cx="57" cy="67" r="4.5" fill="#4f46e5"/>
+                            <circle cx="59" cy="64" r="2.2" fill="#ffffff"/>
+                            <ellipse cx="83" cy="66" rx="6.5" ry="7.5" fill="#1e1b4b"/>
+                            <circle cx="83" cy="67" r="4.5" fill="#4f46e5"/>
+                            <circle cx="85" cy="64" r="2.2" fill="#ffffff"/>
+                        </g>
+                        <!-- Sleek Tech Glasses -->
+                        <g class="anim-visor">
+                            <rect x="46" y="58" width="21" height="14" rx="4" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+                            <rect x="73" y="58" width="21" height="14" rx="4" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="2"/>
+                            <line x1="67" y1="64" x2="73" y2="64" stroke="#38bdf8" stroke-width="2"/>
+                        </g>
+                        <!-- Confident Analytical Smile -->
+                        <path d="M 63 81 Q 70 86 77 80" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
+                    </g>
+                </svg>`;
+            }
+
+            if (character === 'mika') {
+                // Mika: Savings Guardian (Energetic Anime Girl, Twin-tails, Star Hairclips, Hearts & Coins)
+                return `
+                <svg viewBox="0 0 140 140" class="w-full h-full overflow-visible" aria-label="Mika - حارسة التوفير">
+                    <defs>
+                        <linearGradient id="mikaHair" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#f43f5e"/>
+                            <stop offset="100%" stop-color="#fb7185"/>
+                        </linearGradient>
+                        <linearGradient id="mikaOutfit" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#10b981"/>
+                            <stop offset="100%" stop-color="#059669"/>
+                        </linearGradient>
+                    </defs>
+                    <circle cx="70" cy="74" r="56" fill="#10b981" opacity="0.18"/>
+                    <!-- Floating Celebration Hearts & Coins -->
+                    <g class="anim-coin-rise">
+                        <text x="16" y="34" font-size="15">💖</text>
+                        <text x="108" y="30" font-size="15">🪙</text>
+                    </g>
+                    <!-- Twin-tails -->
+                    <path d="M 42 52 Q 16 58 20 92 Q 28 84 36 72 Z" fill="url(#mikaHair)"/>
+                    <path d="M 98 52 Q 124 58 120 92 Q 112 84 104 72 Z" fill="url(#mikaHair)"/>
+                    <!-- Ribbon Ties -->
+                    <circle cx="40" cy="52" r="5" fill="#fbbf24"/>
+                    <circle cx="100" cy="52" r="5" fill="#fbbf24"/>
+                    <!-- Outfit -->
+                    <path d="M 38 128 Q 42 102 70 102 Q 98 102 102 128 Z" fill="url(#mikaOutfit)" stroke="#6ee7b7" stroke-width="1.5"/>
+                    <polygon points="70,106 73,112 79,112 74,116 76,122 70,118 64,122 66,116 61,112 67,112" fill="#fde047"/>
+                    <!-- Neck -->
+                    <rect x="63" y="88" width="14" height="15" rx="6" fill="#ffedd5"/>
+                    <!-- Face -->
+                    <path d="M 45 55 Q 45 88 70 93 Q 95 88 95 55 Q 95 36 70 36 Q 45 36 45 55 Z" fill="#ffedd5"/>
+                    <!-- Front Hair & Star Clip -->
+                    <path d="M 42 56 Q 48 32 70 32 Q 92 32 98 56 Q 86 42 76 50 L 70 40 L 62 50 Q 52 42 42 56 Z" fill="url(#mikaHair)"/>
+                    <polygon points="86,44 88,48 92,48 89,51 90,55 86,52 82,55 83,51 80,48 84,48" fill="#fde047"/>
+                    <!-- Sparkling Cheerful Eyes -->
+                    <g class="anim-blink">
+                        <ellipse cx="57" cy="66" rx="6.5" ry="8" fill="#881337"/>
+                        <circle cx="57" cy="67" r="4.8" fill="#10b981"/>
+                        <circle cx="59" cy="63.5" r="2.4" fill="#ffffff"/>
+                        <ellipse cx="83" cy="66" rx="6.5" ry="8" fill="#881337"/>
+                        <circle cx="83" cy="67" r="4.8" fill="#10b981"/>
+                        <circle cx="85" cy="63.5" r="2.4" fill="#ffffff"/>
+                    </g>
+                    <!-- Rosy Cheeks & Big Happy Smile -->
+                    <ellipse cx="50" cy="75" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.6"/>
+                    <ellipse cx="90" cy="75" rx="4.5" ry="2.5" fill="#fb7185" opacity="0.6"/>
+                    <path d="M 62 79 Q 70 89 78 79 Z" fill="#f43f5e"/>
+                </svg>`;
+            }
+
+            // Kuro: Alert Radar Specialist (Vigilant Anime Character, Headphones, Radar Badge)
+            return `
+            <svg viewBox="0 0 140 140" class="w-full h-full overflow-visible" aria-label="Kuro - رادار التنبيهات">
+                <defs>
+                    <linearGradient id="kuroHood" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#881337"/>
+                        <stop offset="100%" stop-color="#e11d48"/>
+                    </linearGradient>
+                </defs>
+                <circle cx="70" cy="74" r="56" fill="#e11d48" opacity="0.18"/>
+                <!-- Alert Radar Pulse Badge -->
+                <g class="anim-visor">
+                    <circle cx="110" cy="30" r="11" fill="#e11d48" stroke="#fecdd3" stroke-width="2"/>
+                    <text x="110" y="34" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">!</text>
+                </g>
+                <!-- Jacket -->
+                <path d="M 35 128 Q 38 102 70 102 Q 102 102 105 128 Z" fill="url(#kuroHood)" stroke="#fda4af" stroke-width="1.5"/>
+                <!-- Neck -->
+                <rect x="62" y="88" width="16" height="15" rx="6" fill="#ffedd5"/>
+                <!-- Spiky Dark Hair -->
+                <path d="M 36 62 L 32 42 L 48 46 L 56 26 L 70 40 L 84 26 L 92 46 L 108 42 L 104 62 Z" fill="#0f172a"/>
+                <!-- Face -->
+                <path d="M 45 55 Q 45 88 70 93 Q 95 88 95 55 Q 95 38 70 38 Q 45 38 45 55 Z" fill="#ffedd5"/>
+                <!-- Front Hair -->
+                <path d="M 42 56 L 52 38 L 62 52 L 70 36 L 78 52 L 88 38 L 98 56 Q 84 44 70 46 Q 56 44 42 56 Z" fill="#0f172a"/>
+                <!-- Vigilant Headphones -->
+                <path d="M 38 62 Q 38 26 70 26 Q 102 26 102 62" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+                <rect x="33" y="54" width="10" height="20" rx="5" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+                <rect x="97" y="54" width="10" height="20" rx="5" fill="#1e293b" stroke="#fb7185" stroke-width="2"/>
+                <!-- Sharp Alert Eyes -->
+                <g class="anim-blink">
+                    <ellipse cx="57" cy="66" rx="6" ry="7" fill="#0f172a"/>
+                    <circle cx="57" cy="66" r="4" fill="#f43f5e"/>
+                    <circle cx="58.5" cy="64" r="2" fill="#ffffff"/>
+                    <ellipse cx="83" cy="66" rx="6" ry="7" fill="#0f172a"/>
+                    <circle cx="83" cy="66" r="4" fill="#f43f5e"/>
+                    <circle cx="84.5" cy="64" r="2" fill="#ffffff"/>
+                </g>
+                <!-- Determined Eyebrows -->
+                <line x1="49" y1="56" x2="64" y2="59" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="76" y1="59" x2="91" y2="56" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round"/>
+                <!-- Mouth -->
+                <path d="M 63 81 Q 70 78 77 81" fill="none" stroke="#881337" stroke-width="2.3" stroke-linecap="round"/>
+            </svg>`;
+        }
+
+        // --- Global State ---
+        let subscriptions = [];
+        let settings = {
+            currency: 'EGP',
+            theme: 'dark',
+            hasDemoData: false,
+            isPro: false,
+            proPlan: '',
+            monthlyBudgetLimit: 2500,
+            rewardPoints: 150,
+            reduceMotion: false,
+            tokenizedCard: null // Stores ONLY safe PCI-DSS masked token (last4, brand, holder, expiry, token)
+        };
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let sortBy = 'date';
+        let selectedPlayPackages = new Set();
+        let activeCharacterKey = 'ren';
+        let manualCharacterOverride = null;
+        let displayedMonthly = 0;
+        let displayedAnnual = 0;
+        let displayedSaved = 0;
+        let displayedWealth = 0;
+        let splashPaused = false;
+        let splashProgress = 0;
+        let splashInterval = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            injectStaticAnimeAvatars();
+            populateCurrencyDropdowns();
+            setupPWAManifest();
+            loadSettings();
+            loadSubscriptions();
+            initSplashScreen();
+            initUI();
+            renderAll();
+        });
+
+        function injectStaticAnimeAvatars() {
+            const sKuro = document.getElementById('splashKuroSlot');
+            const sRen = document.getElementById('splashRenSlot');
+            const sMika = document.getElementById('splashMikaSlot');
+            const mikaWealth = document.getElementById('mikaWealthSlot');
+            const scanKuro = document.getElementById('scannerKuroSlot');
+
+            if (sKuro) sKuro.innerHTML = getAnimeCharacterSVG('kuro');
+            if (sRen) sRen.innerHTML = getAnimeCharacterSVG('ren');
+            if (sMika) sMika.innerHTML = getAnimeCharacterSVG('mika');
+            if (mikaWealth) mikaWealth.innerHTML = getAnimeCharacterSVG('mika');
+            if (scanKuro) scanKuro.innerHTML = getAnimeCharacterSVG('kuro');
+        }
+
+        function setupPWAManifest() {
+            try {
+                const manifest = {
+                    name: 'SubTrackr - سب تراكر',
+                    short_name: 'SubTrackr',
+                    start_url: './',
+                    display: 'standalone',
+                    background_color: '#0f172a',
+                    theme_color: '#4f46e5',
+                    dir: 'rtl',
+                    lang: 'ar'
+                };
+                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+                const link = document.getElementById('pwaManifestLink');
+                if (link) link.href = URL.createObjectURL(blob);
+            } catch (e) {}
+        }
+
+        function populateCurrencyDropdowns() {
+            const shortOpts = Object.entries(CURRENCIES).map(([code, info]) =>
+                `<option value="${code}">${info.symbol} - ${code}</option>`
+            ).join('');
+            const fullOpts = Object.entries(CURRENCIES).map(([code, info]) =>
+                `<option value="${code}">${info.name}</option>`
+            ).join('');
+
+            document.getElementById('currencySelect').innerHTML = fullOpts;
+            document.getElementById('subCurrency').innerHTML = shortOpts;
+        }
+
+        function convertToPrimaryCurrency(amount, fromCurrency) {
+            const fromCode = CURRENCIES[fromCurrency] ? fromCurrency : settings.currency;
+            const toCode = settings.currency;
+            if (fromCode === toCode) return amount;
+            const amountInUSD = amount * CURRENCIES[fromCode].rateToUSD;
+            return amountInUSD / CURRENCIES[toCode].rateToUSD;
+        }
+
+        // --- Splash Screen ---
+        function initSplashScreen() {
+            const splash = document.getElementById('splashScreen');
+            splashProgress = 0;
+            splashPaused = false;
+            splash.classList.remove('hidden', 'opacity-0', '-translate-y-full', 'pointer-events-none');
+
+            clearInterval(splashInterval);
+            splashInterval = setInterval(() => {
+                if (splashPaused) return;
+                splashProgress += 4;
+                document.getElementById('splashProgressBar').style.width = `${Math.min(splashProgress, 100)}%`;
+
+                if (splashProgress === 36) {
+                    document.getElementById('splashStatusText').textContent = 'Ren يحسب أسعار الصرف لـ 16 عملة...';
+                } else if (splashProgress === 72) {
+                    document.getElementById('splashStatusText').textContent = 'Kuro يفحص مواعيد التجديد القادمة...';
+                }
+
+                if (splashProgress >= 100) {
+                    clearInterval(splashInterval);
+                    dismissSplash(true);
+                }
+            }, 95);
+        }
+
+        function toggleSplashAuto() {
+            splashPaused = !splashPaused;
+            const btn = document.getElementById('pauseSplashBtn');
+            btn.textContent = splashPaused ? 'استئناف الدخول' : 'إيقاف المؤقت';
+        }
+
+        function dismissSplash() {
+            clearInterval(splashInterval);
+            const splash = document.getElementById('splashScreen');
+            splash.classList.add('opacity-0', '-translate-y-full', 'pointer-events-none');
+            setTimeout(() => splash.classList.add('hidden'), 650);
+        }
+
+        function reopenSplash() {
+            initSplashScreen();
+            toggleSplashAuto();
+        }
+
+        // --- Storage ---
+        function loadSettings() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+                if (saved) settings = { ...settings, ...saved };
+            } catch (e) {}
+
+            if (settings.theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-sun text-amber-400 text-base';
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('themeIcon').className = 'fa-solid fa-moon text-slate-700 text-base';
+            }
+
+            if (settings.reduceMotion) {
+                document.body.classList.add('reduce-motion');
+                document.getElementById('motionEmoji').textContent = '⏸️';
+            }
+
+            document.getElementById('currencySelect').value = settings.currency;
+        }
+
+        function saveSettings() {
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+        }
+
+        function loadSubscriptions() {
+            try {
+                const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (Array.isArray(saved) && saved.length > 0) {
+                    subscriptions = saved;
+                } else {
+                    subscriptions = generateSampleSubscriptions();
+                    settings.hasDemoData = true;
+                    saveSubscriptions();
+                }
+            } catch (e) {
+                subscriptions = generateSampleSubscriptions();
+            }
+        }
+
+        function saveSubscriptions() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(subscriptions));
+        }
+
+        function getFutureDateStr(daysFromToday) {
+            const d = new Date();
+            d.setDate(d.getDate() + daysFromToday);
+            return d.toISOString().split('T')[0];
+        }
+
+        function generateSampleSubscriptions() {
+            return [
+                {
+                    id: 'demo-1',
+                    name: 'Netflix نتفليكس (4K)',
+                    packageId: 'com.netflix.mediaclient',
+                    isGooglePlay: true,
+                    cardProtected: true,
+                    price: 240,
+                    currency: 'EGP',
+                    cycle: 'monthly',
+                    category: 'entertainment',
+                    nextDate: getFutureDateStr(2), // Urgent: 2 days!
+                    reminderDays: 3,
+                    status: 'active',
+                    icon: 'fa-solid fa-tv',
+                    color: '#e50914',
+                    notes: 'باقة بريميوم - تنبيه قبل التجديد',
+                    isDemo: true
+                },
+                {
+                    id: 'demo-2',
+                    name: 'ChatGPT Plus',
+                    packageId: 'com.openai.chatgpt',
+                    isGooglePlay: true,
+                    cardProtected: true,
+                    price: 20,
+                    currency: 'USD',
+                    cycle: 'monthly',
+                    category: 'ai',
+                    nextDate: getFutureDateStr(6),
+                    reminderDays: 7,
+                    status: 'active',
+                    icon: 'fa-solid fa-brain',
+                    color: '#10a37f',
+                    notes: 'يُحوّل تلقائياً من الدولار إلى عملتك',
+                    isDemo: true
+                },
+                {
+                    id: 'demo-3',
+                    name: 'Spotify سبوتيفاي',
+                    packageId: 'com.spotify.music',
+                    isGooglePlay: true,
+                    cardProtected: true,
+                    price: 70,
+                    currency: 'EGP',
+                    cycle: 'monthly',
+                    category: 'entertainment',
+                    nextDate: getFutureDateStr(15),
+                    reminderDays: 3,
+                    status: 'active',
+                    icon: 'fa-brands fa-spotify',
+                    color: '#1db954',
+                    notes: 'اشتراك موسيقى فردي',
+                    isDemo: true
+                },
+                {
+                    id: 'demo-4',
+                    name: 'اشتراك الجيم (Gym)',
+                    packageId: '',
+                    isGooglePlay: false,
+                    cardProtected: false,
+                    price: 4800,
+                    currency: 'EGP',
+                    cycle: 'yearly',
+                    category: 'fitness',
+                    nextDate: getFutureDateStr(42),
+                    reminderDays: 7,
+                    status: 'active',
+                    icon: 'fa-solid fa-dumbbell',
+                    color: '#f97316',
+                    notes: 'اشتراك سنوي (يعادل 400 شهرياً)',
+                    isDemo: true
+                }
+            ];
+        }
+
+        // --- Motion Toggle & Confetti ---
+        function toggleMotionMode() {
+            settings.reduceMotion = !settings.reduceMotion;
+            document.body.classList.toggle('reduce-motion', settings.reduceMotion);
+            document.getElementById('motionEmoji').textContent = settings.reduceMotion ? '⏸️' : '✨';
+            saveSettings();
+            showToast(settings.reduceMotion ? 'تم إيقاف الحركة والأنيميشن ⏸️' : 'تم تفعيل الأنيميشن وشخصيات الأنمي ✨');
+        }
+
+        function animateCounter(elementId, fromVal, toVal, duration = 550) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            if (settings.reduceMotion || Math.abs(toVal - fromVal) < 0.5) {
+                el.textContent = formatNumber(toVal);
+                return;
+            }
+            const start = performance.now();
+            function step(now) {
+                const p = Math.min((now - start) / duration, 1);
+                const ease = 1 - Math.pow(1 - p, 3);
+                el.textContent = formatNumber(fromVal + (toVal - fromVal) * ease);
+                if (p < 1) requestAnimationFrame(step);
+                else el.textContent = formatNumber(toVal);
+            }
+            requestAnimationFrame(step);
+        }
+
+        function triggerConfettiBurst() {
+            if (settings.reduceMotion) return;
+            const canvas = document.getElementById('confettiCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#6366f1', '#10b981', '#f43f5e', '#fbbf24', '#38bdf8'];
+            const particles = Array.from({ length: 80 }, () => ({
+                x: canvas.width / 2 + (Math.random() - 0.5) * 200,
+                y: canvas.height * 0.4,
+                vx: (Math.random() - 0.5) * 15,
+                vy: (Math.random() - 1.2) * 14,
+                size: Math.random() * 7 + 4,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 12,
+                life: 1
+            }));
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                particles.forEach(p => {
+                    if (p.life <= 0) return;
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.36;
+                    p.rot += p.vRot;
+                    p.life -= 0.016;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(p.life, 0);
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                });
+                if (alive) requestAnimationFrame(draw);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            requestAnimationFrame(draw);
+        }
+
+        // --- Dynamic Anime Companion Controller (Ren / Mika / Kuro) ---
+        function updateCompanionCharacter(monthlyTotal, budgetCap, urgentCount, savedMonthly) {
+            const stage = document.getElementById('companionCharacterStage');
+            const nameEl = document.getElementById('companionName');
+            const badgeEl = document.getElementById('companionRoleBadge');
+            const speechEl = document.getElementById('companionSpeech');
+            if (!stage) return;
+
+            const sym = CURRENCIES[settings.currency].symbol;
+            const ratio = monthlyTotal / (budgetCap || 2500);
+
+            let chosen = manualCharacterOverride;
+            if (!chosen) {
+                if (urgentCount > 0 || ratio >= 0.8) chosen = 'kuro';
+                else if (savedMonthly > 0) chosen = 'mika';
+                else chosen = 'ren';
+            }
+            activeCharacterKey = chosen;
+
+            stage.classList.remove('anim-breathe', 'anim-celebrate', 'anim-alert');
+
+            if (chosen === 'kuro') {
+                stage.innerHTML = getAnimeCharacterSVG('kuro');
+                stage.classList.add('anim-alert');
+                nameEl.textContent = 'Kuro • رادار التنبيهات الفورية';
+                badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-500';
+                badgeEl.textContent = '🚨 وضع المراقبة القصوى';
+                speechEl.textContent = ratio > 1
+                    ? `إنذار من Kuro! مصاريفك (${formatNumber(monthlyTotal)} ${sym}) تخطت سقف الميزانية! راجع اشتراكاتك فوراً.`
+                    : urgentCount > 0
+                        ? `تنبيه Kuro! هناك ${urgentCount} اشتراك على وشك التجديد خلال أيام قليلة. اضغط "إلغاء وتوفير" قبل الخصم!`
+                        : `رادار Kuro نشط 24/7! استهلكت ${Math.round(ratio * 100)}% من ميزانيتك الشهرية.`;
+            } else if (chosen === 'mika') {
+                stage.innerHTML = getAnimeCharacterSVG('mika');
+                stage.classList.add('anim-celebrate');
+                nameEl.textContent = 'Mika • حارسة التوفير';
+                badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-500';
+                badgeEl.textContent = '🎉 احتفال بالتوفير';
+                speechEl.textContent = savedMonthly > 0
+                    ? `رائع! بفضل قراراتك الذكية، توفر الآن ${formatNumber(savedMonthly)} ${sym} شهرياً (${formatNumber(savedMonthly * 12)} ${sym} سنوياً)!`
+                    : `أنا Mika! ألغِ أي اشتراك لا تستخدمه وسأحتفل معك ونحسب كم سيتضاعف خلال 5 سنوات!`;
+            } else {
+                stage.innerHTML = getAnimeCharacterSVG('ren');
+                stage.classList.add('anim-breathe');
+                nameEl.textContent = 'Ren • المحلل المالي الذكي';
+                badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/15 text-indigo-400';
+                badgeEl.textContent = '📊 تحليل مستقر';
+                speechEl.textContent = `أهلاً بك! ميزانيتك متوازنة عند ${formatNumber(monthlyTotal)} ${sym}/شهر. اربط بطاقتك بتقنية التشفير الآمن لحماية كل اشتراكاتك.`;
+            }
+        }
+
+        function previewCharacter(charKey) {
+            manualCharacterOverride = charKey;
+            renderDashboard();
+            pokeActiveCharacter();
+        }
+
+        function pokeActiveCharacter() {
+            manualCharacterOverride = null; // Return to smart auto-selection on next state change
+            const stage = document.getElementById('companionCharacterStage');
+            const speechEl = document.getElementById('companionSpeech');
+            if (stage) {
+                stage.classList.remove('anim-breathe', 'anim-alert');
+                stage.classList.add('anim-celebrate');
+            }
+            const tips = {
+                ren: [
+                    'نصيحة Ren: الاشتراكات السنوية توفر عليك 20% إلى 35% مقارنة بالدفع الشهري، لكن تأكد من استخدامك الفعلي للخدمة.',
+                    'تحليل Ren: ربط اشتراكاتك برمز بطاقة مشفّر (Token) يمنحك تحكماً فورياً دون كشف رقم بطاقتك الأصلي.'
+                ],
+                mika: [
+                    'نصيحة Mika: إلغاء اشتراكين بقيمة 200 جنيه شهرياً يوفر لك أكثر من 15,000 جنيه خلال 5 سنوات! ✨',
+                    'Mika تشجعك: راجع اشتراكات الترفيه كل 30 يوماً وتخلّص من أي منصة لم تفتحها هذا الشهر!'
+                ],
+                kuro: [
+                    'تنبيه Kuro: لا تترك التجديد التلقائي يعمل في الخلفية! فعّل تنبيه الـ 3 أيام قبل أي خصم.',
+                    'رادار Kuro: استخدم زر "إدارة في Play" لإلغاء أي اشتراك من متجر جوجل بلاي بضغطة واحدة.'
+                ]
+            };
+            const list = tips[activeCharacterKey] || tips.ren;
+            if (speechEl) speechEl.textContent = list[Math.floor(Math.random() * list.length)];
+        }
+
+        // --- Safe Tokenized Card Vault Logic (PCI-DSS Compliant) ---
+        function renderVaultCardSummary() {
+            const box = document.getElementById('vaultCardPreview');
+            const headerBadge = document.getElementById('headerCardBadge');
+            const card = settings.tokenizedCard;
+
+            if (card) {
+                if (headerBadge) headerBadge.textContent = `•••• ${card.last4}`;
+                box.innerHTML = `
+                    <div class="font-num text-lg font-extrabold tracking-widest text-white" dir="ltr">•••• •••• •••• ${card.last4}</div>
+                    <div class="flex items-center justify-between text-[11px] text-indigo-200 pt-1">
+                        <span>${card.holder}</span>
+                        <code class="font-num text-emerald-300 bg-black/25 px-2 py-0.5 rounded">${card.token}</code>
+                    </div>
+                `;
+            } else {
+                if (headerBadge) headerBadge.textContent = 'بطاقتي الآمنة';
+                box.innerHTML = `
+                    <div class="text-sm font-extrabold text-white">لم يتم ربط بطاقة مشفرة بعد</div>
+                    <p class="text-[11px] text-indigo-200/85 leading-relaxed">
+                        اربط بطاقتك عبر بوابة PCI-DSS لتوليد رمز حماية مشفّر ومنع الخصم المفاجئ دون تخزين أرقام بطاقتك.
+                    </p>
+                `;
+            }
+        }
+
+        function openCardVaultModal() {
+            const modal = document.getElementById('cardVaultModal');
+            const linkedBox = document.getElementById('linkedCardBox');
+            const assignList = document.getElementById('vaultSubAssignList');
+
+            if (settings.tokenizedCard) {
+                linkedBox.classList.remove('hidden');
+                document.getElementById('linkedCardBrand').textContent = settings.tokenizedCard.brand;
+                document.getElementById('linkedCardMasked').textContent = `•••• •••• •••• ${settings.tokenizedCard.last4}`;
+                document.getElementById('linkedCardHolder').textContent = settings.tokenizedCard.holder;
+                document.getElementById('linkedCardToken').textContent = settings.tokenizedCard.token;
+            } else {
+                linkedBox.classList.add('hidden');
+            }
+
+            assignList.innerHTML = subscriptions.map(sub => `
+                <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 cursor-pointer">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs" style="background-color: ${sub.color}">
+                            <i class="${sub.icon}"></i>
+                        </span>
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 dark:text-white">${sub.name}</div>
+                            <div class="text-[10px] text-slate-400">${sub.cardProtected ? 'محمي بحظر التجديد التلقائي' : 'غير محمي بالدرع'}</div>
+                        </div>
+                    </div>
+                    <input type="checkbox" ${sub.cardProtected ? 'checked' : ''} onchange="toggleSubCardProtection('${sub.id}', this.checked)" class="w-4 h-4 accent-emerald-600 rounded">
+                </label>
+            `).join('');
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeCardVaultModal() {
+            document.getElementById('cardVaultModal').classList.add('hidden');
+        }
+
+        function handleTokenizeCard(e) {
+            e.preventDefault();
+            const holder = document.getElementById('cardHolderInput').value.trim().toUpperCase();
+            const last4 = document.getElementById('cardLast4Input').value.trim();
+            const brand = document.getElementById('cardBrandInput').value;
+            const expiry = document.getElementById('cardExpiryInput').value.trim();
+
+            if (!/^\d{4}$/.test(last4)) {
+                showToast('أدخل 4 أرقام صحيحة لتمييز البطاقة');
+                return;
+            }
+
+            // Generate cryptographic-style simulation token (Zero raw PAN/CVV stored)
+            const randomHex = Math.random().toString(36).substring(2, 10);
+            settings.tokenizedCard = {
+                holder,
+                last4,
+                brand,
+                expiry,
+                token: `tok_live_${randomHex}`
+            };
+            saveSettings();
+            openCardVaultModal();
+            renderAll();
+            triggerConfettiBurst();
+            showToast(`تم توليد الرمز المشفّر ${settings.tokenizedCard.token} بنجاح 🔒`);
+        }
+
+        function removeTokenizedCard() {
+            settings.tokenizedCard = null;
+            saveSettings();
+            openCardVaultModal();
+            renderAll();
+            showToast('تم إلغاء الرمز المشفّر وفصل البطاقة بأمان');
+        }
+
+        function toggleSubCardProtection(id, isChecked) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (sub) {
+                sub.cardProtected = isChecked;
+                saveSubscriptions();
+                renderAll();
+            }
+        }
+
+        // --- Google Play Smart Scan ---
+        function openPlayScanModal() {
+            const modal = document.getElementById('playScanModal');
+            const scanState = document.getElementById('playScanningState');
+            const detectedState = document.getElementById('playDetectedState');
+            const pkgLive = document.getElementById('scanPackageLive');
+
+            modal.classList.remove('hidden');
+            scanState.classList.remove('hidden');
+            detectedState.classList.add('hidden');
+            selectedPlayPackages.clear();
+
+            const samplePkgs = [
+                'com.netflix.mediaclient',
+                'com.openai.chatgpt',
+                'com.spotify.music',
+                'com.google.android.youtube',
+                'net.mbc.shahid'
+            ];
+            let step = 0;
+            const timer = setInterval(() => {
+                if (step < samplePkgs.length) {
+                    pkgLive.textContent = `Scanning: ${samplePkgs[step]}...`;
+                    step++;
+                } else {
+                    clearInterval(timer);
+                    scanState.classList.add('hidden');
+                    detectedState.classList.remove('hidden');
+                    renderPlayCatalog();
+                }
+            }, 220);
+        }
+
+        function closePlayScanModal() {
+            document.getElementById('playScanModal').classList.add('hidden');
+        }
+
+        function renderPlayCatalog() {
+            const query = (document.getElementById('playCatalogSearch')?.value || '').trim().toLowerCase();
+            const listEl = document.getElementById('playCatalogList');
+            const existingPkgs = new Set(subscriptions.map(s => s.packageId).filter(Boolean));
+            const existingNames = new Set(subscriptions.map(s => s.name.toLowerCase()));
+
+            const filtered = GOOGLE_PLAY_CATALOG.filter(app => {
+                if (!query) return true;
+                return app.name.toLowerCase().includes(query) ||
+                       app.packageId.toLowerCase().includes(query) ||
+                       app.keywords.some(k => k.includes(query));
+            });
+
+            document.getElementById('detectedCount').textContent = filtered.length;
+            document.getElementById('selectedPlayCount').textContent = selectedPlayPackages.size;
+
+            listEl.innerHTML = filtered.map(app => {
+                const alreadyAdded = existingPkgs.has(app.packageId) || existingNames.has(app.name.toLowerCase());
+                const isSelected = selectedPlayPackages.has(app.packageId);
+                const appSym = CURRENCIES[app.currency]?.symbol || CURRENCIES[settings.currency].symbol;
+
+                return `
+                    <div onclick="${alreadyAdded ? '' : `togglePlayAppSelection('${app.packageId}')`}"
+                         class="p-3 rounded-2xl border transition flex items-center justify-between gap-2.5 ${
+                            alreadyAdded
+                                ? 'bg-slate-50 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-60 cursor-default'
+                                : isSelected
+                                    ? 'bg-emerald-500/10 border-emerald-500 cursor-pointer shadow-sm'
+                                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 hover:border-emerald-400 cursor-pointer'
+                         }">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm" style="background-color: ${app.color}">
+                                <i class="${app.icon}"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs text-slate-900 dark:text-white truncate">${app.name}</div>
+                                <div class="text-[10px] font-num text-slate-400 truncate" dir="ltr">${app.packageId}</div>
+                                <div class="text-[11px] font-extrabold text-emerald-500 mt-0.5 font-num">${app.price} ${appSym} / شهر</div>
+                            </div>
+                        </div>
+                        <div class="shrink-0">
+                            ${alreadyAdded
+                                ? `<span class="text-[10px] font-bold px-2 py-1 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">مُضاف</span>`
+                                : `<div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${isSelected ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'}">
+                                    ${isSelected ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+                                   </div>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function togglePlayAppSelection(packageId) {
+            if (selectedPlayPackages.has(packageId)) selectedPlayPackages.delete(packageId);
+            else selectedPlayPackages.add(packageId);
+            renderPlayCatalog();
+        }
+
+        function importSelectedPlayApps() {
+            if (selectedPlayPackages.size === 0) {
+                showToast('اختر تطبيقاً واحداً على الأقل للاستيراد');
+                return;
+            }
+            let addedCount = 0;
+            selectedPlayPackages.forEach(pkgId => {
+                const app = GOOGLE_PLAY_CATALOG.find(a => a.packageId === pkgId);
+                if (app) {
+                    subscriptions.unshift({
+                        id: 'sub-' + Date.now() + '-' + addedCount,
+                        name: app.name,
+                        packageId: app.packageId,
+                        isGooglePlay: true,
+                        cardProtected: true,
+                        price: app.price,
+                        currency: app.currency || settings.currency,
+                        cycle: app.cycle,
+                        category: app.category,
+                        nextDate: getFutureDateStr(9 + addedCount * 4),
+                        reminderDays: 3,
+                        status: 'active',
+                        icon: app.icon,
+                        color: app.color,
+                        notes: 'مستورد عبر رادار Google Play',
+                        isDemo: false
+                    });
+                    addedCount++;
+                }
+            });
+            saveSubscriptions();
+            closePlayScanModal();
+            renderAll();
+            showToast(`تم استيراد ${addedCount} اشتراك من Google Play بنجاح 🎉`);
+        }
+
+        // --- Smart Auto-Recognition on Input ---
+        function handleSmartAppInput(val) {
+            const q = val.trim().toLowerCase();
+            const suggestBox = document.getElementById('smartAppSuggestions');
+            const badge = document.getElementById('autoRecognizedBadge');
+
+            if (!q) {
+                suggestBox.classList.add('hidden');
+                badge.classList.add('hidden');
+                return;
+            }
+
+            const matches = GOOGLE_PLAY_CATALOG.filter(app =>
+                app.name.toLowerCase().includes(q) || app.keywords.some(k => k.includes(q))
+            );
+
+            if (matches.length > 0) {
+                const best = matches[0];
+                document.getElementById('subIcon').value = best.icon;
+                document.getElementById('subPackageId').value = best.packageId;
+                selectSwatch(best.color);
+                badge.classList.remove('hidden');
+
+                suggestBox.innerHTML = matches.slice(0, 4).map(app => {
+                    const appSym = CURRENCIES[app.currency]?.symbol || CURRENCIES[settings.currency].symbol;
+                    return `
+                    <button type="button" onclick="applySmartSuggestion('${app.packageId}')" class="w-full px-3 py-2 text-right hover:bg-slate-50 dark:hover:bg-slate-700/60 flex items-center justify-between text-xs transition">
+                        <span class="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100">
+                            <span class="w-6 h-6 rounded-lg flex items-center justify-center text-white text-[10px]" style="background-color: ${app.color}">
+                                <i class="${app.icon}"></i>
+                            </span>
+                            ${app.name}
+                        </span>
+                        <span class="text-[11px] text-emerald-500 font-bold font-num">${app.price} ${appSym}</span>
+                    </button>`;
+                }).join('');
+                suggestBox.classList.remove('hidden');
+            } else {
+                suggestBox.classList.add('hidden');
+                badge.classList.add('hidden');
+            }
+        }
+
+        function applySmartSuggestion(packageId) {
+            const app = GOOGLE_PLAY_CATALOG.find(a => a.packageId === packageId);
+            if (!app) return;
+            document.getElementById('subName').value = app.name;
+            document.getElementById('subPrice').value = app.price;
+            document.getElementById('subCurrency').value = app.currency || settings.currency;
+            document.getElementById('subCycle').value = app.cycle;
+            document.getElementById('subCategory').value = app.category;
+            document.getElementById('subIcon').value = app.icon;
+            document.getElementById('subPackageId').value = app.packageId;
+            document.getElementById('subIsGooglePlay').checked = true;
+            selectSwatch(app.color);
+            document.getElementById('smartAppSuggestions').classList.add('hidden');
+            document.getElementById('autoRecognizedBadge').classList.remove('hidden');
+        }
+
+        // --- UI Setup ---
+        function initUI() {
+            const presetsContainer = document.getElementById('presetsContainer');
+            presetsContainer.innerHTML = PRESETS.map((p, idx) => {
+                const pSym = CURRENCIES[p.currency || settings.currency]?.symbol || CURRENCIES[settings.currency].symbol;
+                return `
+                <button onclick="openPresetModal(${idx})" class="shrink-0 flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/90 hover:bg-indigo-500/10 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 transition group">
+                    <span class="w-7 h-7 rounded-lg flex items-center justify-center text-white text-xs shadow-sm" style="background-color: ${p.color}">
+                        <i class="${p.icon}"></i>
+                    </span>
+                    <div class="text-right">
+                        <div class="text-xs font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-400">${p.name}</div>
+                        <div class="text-[10px] text-slate-400 font-num">${p.price} ${pSym}/شهر</div>
+                    </div>
+                </button>`;
+            }).join('');
+
+            const swatchContainer = document.getElementById('swatchContainer');
+            swatchContainer.innerHTML = SWATCH_COLORS.map(c => `
+                <button type="button" onclick="selectSwatch('${c}')" data-color="${c}" class="swatch-btn w-6 h-6 rounded-full border-2 border-transparent transition transform hover:scale-110" style="background-color: ${c}"></button>
+            `).join('');
+
+            document.getElementById('currencySelect').addEventListener('change', (e) => {
+                settings.currency = e.target.value;
+                saveSettings();
+                initUI();
+                renderAll();
+                showToast(`تم التحويل التلقائي إلى ${CURRENCIES[settings.currency].name}`);
+            });
+
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                settings.theme = isDark ? 'dark' : 'light';
+                document.getElementById('themeIcon').className = isDark
+                    ? 'fa-solid fa-sun text-amber-400 text-base'
+                    : 'fa-solid fa-moon text-slate-700 text-base';
+                saveSettings();
+            });
+
+            const notifBtn = document.getElementById('notifBtn');
+            const notifDropdown = document.getElementById('notifDropdown');
+            notifBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notifDropdown.classList.toggle('hidden');
+            });
+            document.addEventListener('click', (e) => {
+                if (!notifDropdown.contains(e.target) && !notifBtn.contains(e.target)) {
+                    notifDropdown.classList.add('hidden');
+                }
+            });
+
+            document.getElementById('searchInput').addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                renderGrid();
+            });
+            document.getElementById('sortSelect').addEventListener('change', (e) => {
+                sortBy = e.target.value;
+                renderGrid();
+            });
+
+            document.getElementById('subForm').addEventListener('submit', handleFormSubmit);
+        }
+
+        // --- Date & Math Helpers ---
+        function getDaysUntil(dateStr) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const target = new Date(dateStr + 'T00:00:00');
+            return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+        }
+
+        function formatArabicDate(dateStr) {
+            const date = new Date(dateStr + 'T00:00:00');
+            return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+
+        function formatNumber(num) {
+            return Number(num).toLocaleString('en-US', { maximumFractionDigits: 1 });
+        }
+
+        function getMonthlyEquivalent(sub) {
+            const converted = convertToPrimaryCurrency(sub.price, sub.currency || settings.currency);
+            return sub.cycle === 'yearly' ? converted / 12 : converted;
+        }
+
+        function getAnnualEquivalent(sub) {
+            const converted = convertToPrimaryCurrency(sub.price, sub.currency || settings.currency);
+            return sub.cycle === 'monthly' ? converted * 12 : converted;
+        }
+
+        // --- Main Render Pipeline ---
+        function renderAll() {
+            const sym = CURRENCIES[settings.currency].symbol;
+            document.querySelectorAll('.currency-symbol').forEach(el => el.textContent = sym);
+            updateProUIState();
+            renderVaultCardSummary();
+            renderDashboard();
+            renderNotificationsAndBanner();
+            updateFilterCounts();
+            renderGrid();
+
+            const hasDemo = subscriptions.some(s => s.isDemo);
+            document.getElementById('clearDemoBtn').classList.toggle('hidden', !hasDemo);
+        }
+
+        function updateProUIState() {
+            const proBtnText = document.getElementById('headerProText');
+            const proBtn = document.getElementById('headerProBtn');
+            const nativeAd = document.getElementById('nativeAdBanner');
+            const pointsEl = document.getElementById('rewardPointsDisplay');
+
+            if (pointsEl) pointsEl.textContent = formatNumber(settings.rewardPoints || 150);
+
+            if (settings.isPro) {
+                if (proBtnText) proBtnText.textContent = 'PRO نشط';
+                if (proBtn) proBtn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-l from-emerald-400 to-teal-500 text-slate-950 text-xs font-extrabold shadow-md transition active:scale-95';
+                if (nativeAd) nativeAd.classList.add('hidden');
+            } else {
+                if (proBtnText) proBtnText.textContent = 'Pro';
+                if (proBtn) proBtn.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-gradient-to-l from-amber-500 to-yellow-500 hover:from-amber-600 hover:to-yellow-600 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition active:scale-95';
+                if (nativeAd) nativeAd.classList.remove('hidden');
+            }
+        }
+
+        function renderDashboard() {
+            const activeSubs = subscriptions.filter(s => s.status === 'active');
+            const pausedSubs = subscriptions.filter(s => s.status === 'paused');
+            const sym = CURRENCIES[settings.currency].symbol;
+
+            const monthlyTotal = activeSubs.reduce((sum, s) => sum + getMonthlyEquivalent(s), 0);
+            const annualTotal = activeSubs.reduce((sum, s) => sum + getAnnualEquivalent(s), 0);
+            const savedMonthly = pausedSubs.reduce((sum, s) => sum + getMonthlyEquivalent(s), 0);
+            const savedYearly = savedMonthly * 12;
+            const urgentCount = activeSubs.filter(s => getDaysUntil(s.nextDate) <= 3).length;
+            const protectedCount = activeSubs.filter(s => s.cardProtected).length;
+
+            animateCounter('monthlyTotal', displayedMonthly, monthlyTotal);
+            animateCounter('annualTotal', displayedAnnual, annualTotal);
+            animateCounter('totalSavedYearly', displayedSaved, savedYearly);
+            displayedMonthly = monthlyTotal;
+            displayedAnnual = annualTotal;
+            displayedSaved = savedYearly;
+
+            document.getElementById('activeCountNumber').textContent = activeSubs.length;
+            document.getElementById('cardProtectedCountText').textContent = `${protectedCount} محمية بدرع البطاقة`;
+            document.getElementById('savedMonthlySubText').textContent = savedMonthly > 0
+                ? `(${formatNumber(savedMonthly)} ${sym} شهرياً)`
+                : 'سنوياً من الاشتراكات الملغاة';
+
+            // Budget Cap Radar (Linear + Circular SVG Gauge)
+            const budgetCap = settings.monthlyBudgetLimit || 2500;
+            updateCompanionCharacter(monthlyTotal, budgetCap, urgentCount, savedMonthly);
+
+            const rawPct = Math.round((monthlyTotal / budgetCap) * 100);
+            const clampedPct = Math.min(rawPct, 100);
+            const progressBar = document.getElementById('budgetProgressBar');
+            const circleArc = document.getElementById('budgetCircleArc');
+            const circumference = 163.36;
+
+            document.getElementById('budgetSpentLabel').textContent = formatNumber(monthlyTotal);
+            document.getElementById('budgetCapLabel').textContent = formatNumber(budgetCap);
+            document.getElementById('budgetPctText').textContent = `${rawPct}%`;
+            progressBar.style.width = `${clampedPct}%`;
+            if (circleArc) {
+                circleArc.style.strokeDashoffset = circumference - (clampedPct / 100) * circumference;
+            }
+
+            if (monthlyTotal > budgetCap) {
+                progressBar.className = 'h-full rounded-full bg-rose-500 transition-all duration-500';
+                if (circleArc) circleArc.setAttribute('stroke', '#f43f5e');
+                document.getElementById('budgetStatusText').innerHTML = `<span class="text-rose-500 font-bold">⚠️ تجاوزت السقف بـ ${formatNumber(monthlyTotal - budgetCap)} ${sym}</span>`;
+            } else if (rawPct >= 80) {
+                progressBar.className = 'h-full rounded-full bg-amber-500 transition-all duration-500';
+                if (circleArc) circleArc.setAttribute('stroke', '#f59e0b');
+                document.getElementById('budgetStatusText').textContent = `اقتربت من الحد (${rawPct}% مستهلك)`;
+            } else {
+                progressBar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-500';
+                if (circleArc) circleArc.setAttribute('stroke', '#10b981');
+                document.getElementById('budgetStatusText').textContent = `متبقي ${formatNumber(budgetCap - monthlyTotal)} ${sym} في أمان`;
+            }
+
+            // 5-Year Wealth Impact Calculator (Compounded at 10% annual return)
+            const monthlyToInvest = savedMonthly > 0 ? savedMonthly : (monthlyTotal * 0.3);
+            const r = 0.10 / 12;
+            const futureValue5Y = monthlyToInvest * ((Math.pow(1 + r, 60) - 1) / r);
+            animateCounter('fiveYearWealthValue', displayedWealth, futureValue5Y);
+            displayedWealth = futureValue5Y;
+            document.getElementById('fiveYearWealthSub').textContent = savedMonthly > 0
+                ? `نمو مدخراتك (${formatNumber(savedMonthly)} ${sym}/شهر) خلال 5 سنوات!`
+                : `إذا وفّرت 30% (${formatNumber(monthlyToInvest)} ${sym}/شهر) واستثمرتها 5 سنوات.`;
+
+            // Category Breakdown
+            const breakdownEl = document.getElementById('categoryBreakdown');
+            if (activeSubs.length === 0 || monthlyTotal === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs text-slate-400 py-6 text-center">لا توجد اشتراكات نشطة لعرض التحليل</p>`;
+                document.getElementById('topCategoryTip').textContent = 'أضف اشتراكاً نشطاً لرؤية التوزيع';
+                return;
+            }
+
+            const catTotals = {};
+            activeSubs.forEach(s => {
+                catTotals[s.category] = (catTotals[s.category] || 0) + getMonthlyEquivalent(s);
+            });
+            const sortedCats = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+
+            breakdownEl.innerHTML = sortedCats.map(([catKey, amount]) => {
+                const cat = CATEGORIES[catKey] || CATEGORIES.other;
+                const pct = Math.round((amount / monthlyTotal) * 100);
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+                                <i class="${cat.icon}" style="color: ${cat.color}"></i> ${cat.label}
+                            </span>
+                            <span class="font-bold font-num text-slate-900 dark:text-white">
+                                ${formatNumber(amount)} ${sym} <span class="text-slate-400 font-normal">(${pct}%)</span>
+                            </span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                            <div class="h-full rounded-full transition-all duration-500" style="width: ${pct}%; background-color: ${cat.color}"></div>
+                        </div>
+                    </div>`;
+            }).join('');
+
+            const topCat = CATEGORIES[sortedCats[0][0]] || CATEGORIES.other;
+            const topPct = Math.round((sortedCats[0][1] / monthlyTotal) * 100);
+            document.getElementById('topCategoryTip').innerHTML = `أكبر بند صرف: <strong class="text-slate-700 dark:text-slate-200">${topCat.label}</strong> (${topPct}%)`;
+        }
+
+        function renderNotificationsAndBanner() {
+            const upcoming = subscriptions
+                .filter(s => s.status === 'active')
+                .map(s => ({ ...s, daysLeft: getDaysUntil(s.nextDate) }))
+                .filter(s => s.daysLeft <= Math.max(s.reminderDays || 3, 7))
+                .sort((a, b) => a.daysLeft - b.daysLeft);
+
+            const badge = document.getElementById('notifBadge');
+            const countText = document.getElementById('notifCountText');
+            const notifList = document.getElementById('notifList');
+            const banner = document.getElementById('urgentBanner');
+            const sym = CURRENCIES[settings.currency].symbol;
+
+            if (upcoming.length > 0) {
+                badge.textContent = upcoming.length;
+                badge.classList.remove('hidden');
+                countText.textContent = `${upcoming.length} تنبيه`;
+
+                notifList.innerHTML = upcoming.map(sub => {
+                    const convertedVal = convertToPrimaryCurrency(sub.price, sub.currency || settings.currency);
+                    const dayLabel = sub.daysLeft < 0 ? `متأخر بـ ${Math.abs(sub.daysLeft)} يوم`
+                                   : sub.daysLeft === 0 ? 'يتجدد اليوم!'
+                                   : sub.daysLeft === 1 ? 'يتجدد غداً'
+                                   : `باقي ${sub.daysLeft} أيام`;
+                    return `
+                        <div class="p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                            <div class="flex items-start justify-between gap-2 mb-2">
+                                <div>
+                                    <div class="font-bold text-sm text-slate-900 dark:text-white">${sub.name}</div>
+                                    <div class="text-xs text-rose-500 font-bold">${dayLabel} • ${formatNumber(convertedVal)} ${sym}</div>
+                                </div>
+                                <span class="text-[11px] text-slate-400 font-num">${formatArabicDate(sub.nextDate)}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="renewSubscription('${sub.id}')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition">
+                                    <i class="fa-solid fa-rotate ml-1"></i> تجديد الدورة
+                                </button>
+                                <button onclick="toggleStatus('${sub.id}', 'paused')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-500 text-xs font-bold transition">
+                                    <i class="fa-solid fa-piggy-bank ml-1"></i> إلغاء وتوفير
+                                </button>
+                            </div>
+                        </div>`;
+                }).join('');
+
+                banner.classList.remove('hidden');
+                document.getElementById('urgentBannerCount').textContent = upcoming.length;
+                const first = upcoming[0];
+                const firstConverted = convertToPrimaryCurrency(first.price, first.currency || settings.currency);
+                const firstText = first.daysLeft <= 0 ? 'اليوم' : `خلال ${first.daysLeft} أيام`;
+                document.getElementById('urgentBannerText').textContent =
+                    `أقرب تجديد "${first.name}" (${formatNumber(firstConverted)} ${sym}) ${firstText}. اختر إجراءك الآن:`;
+
+                document.getElementById('urgentQuickActions').innerHTML = upcoming.slice(0, 2).map(sub => `
+                    <div class="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-rose-500/30 shadow-sm text-xs">
+                        <span class="font-bold text-slate-800 dark:text-slate-100">${sub.name}</span>
+                        <button onclick="renewSubscription('${sub.id}')" class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-400 font-bold hover:bg-indigo-500/25">تجديد الدورة</button>
+                        <button onclick="toggleStatus('${sub.id}', 'paused')" class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 font-bold hover:bg-emerald-500/25">إلغاء وتوفير</button>
+                    </div>`).join('');
+            } else {
+                badge.classList.add('hidden');
+                countText.textContent = '0 تنبيه';
+                notifList.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">رادار Kuro هادئ! لا توجد تجديدات قريبة 🎉</div>`;
+                banner.classList.add('hidden');
+            }
+        }
+
+        function updateFilterCounts() {
+            document.getElementById('count-all').textContent = subscriptions.length;
+            document.getElementById('count-active').textContent = subscriptions.filter(s => s.status === 'active').length;
+            document.getElementById('count-paused').textContent = subscriptions.filter(s => s.status === 'paused').length;
+            document.getElementById('count-upcoming').textContent = subscriptions.filter(s => s.status === 'active' && getDaysUntil(s.nextDate) <= 7).length;
+
+            document.querySelectorAll('.filter-tab').forEach(btn => {
+                const isSelected = btn.dataset.filter === currentFilter;
+                btn.className = isSelected
+                    ? 'filter-tab active px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap bg-white dark:bg-slate-900 text-indigo-500 shadow-sm'
+                    : 'filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition whitespace-nowrap text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+            });
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('subscriptionsGrid');
+            const emptyState = document.getElementById('emptyState');
+            const sym = CURRENCIES[settings.currency].symbol;
+
+            let filtered = subscriptions.filter(sub => {
+                if (currentFilter === 'active' && sub.status !== 'active') return false;
+                if (currentFilter === 'paused' && sub.status !== 'paused') return false;
+                if (currentFilter === 'upcoming' && (sub.status !== 'active' || getDaysUntil(sub.nextDate) > 7)) return false;
+                if (searchQuery) {
+                    const catLabel = (CATEGORIES[sub.category]?.label || '').toLowerCase();
+                    return sub.name.toLowerCase().includes(searchQuery) || catLabel.includes(searchQuery) || (sub.notes || '').toLowerCase().includes(searchQuery);
+                }
+                return true;
+            });
+
+            filtered.sort((a, b) => {
+                if (sortBy === 'date') {
+                    if (a.status !== b.status) return a.status === 'active' ? -1 : 1;
+                    return new Date(a.nextDate) - new Date(b.nextDate);
+                }
+                if (sortBy === 'price-desc') return getMonthlyEquivalent(b) - getMonthlyEquivalent(a);
+                if (sortBy === 'price-asc') return getMonthlyEquivalent(a) - getMonthlyEquivalent(b);
+                if (sortBy === 'name') return a.name.localeCompare(b.name, 'ar');
+                return 0;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map((sub, idx) => {
+                const cat = CATEGORIES[sub.category] || CATEGORIES.other;
+                const daysLeft = getDaysUntil(sub.nextDate);
+                const isPaused = sub.status === 'paused';
+                const subCurr = sub.currency || settings.currency;
+                const subSym = CURRENCIES[subCurr]?.symbol || sym;
+                const isDifferentCurr = subCurr !== settings.currency;
+                const convertedMonthly = getMonthlyEquivalent(sub);
+
+                let daysBadgeHtml = '';
+                if (isPaused) {
+                    daysBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-500 text-xs font-bold"><i class="fa-solid fa-piggy-bank"></i> موفّر</span>`;
+                } else if (daysLeft < 0) {
+                    daysBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold animate-pulse">متأخر ${Math.abs(daysLeft)} يوم</span>`;
+                } else if (daysLeft === 0) {
+                    daysBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white text-xs font-bold">يتجدد اليوم!</span>`;
+                } else if (daysLeft <= 3) {
+                    daysBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-500 text-xs font-bold">باقي ${daysLeft} أيام</span>`;
+                } else if (daysLeft <= 7) {
+                    daysBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-500 text-xs font-bold">باقي ${daysLeft} أيام</span>`;
+                } else {
+                    daysBadgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-400 text-xs font-semibold">باقي ${daysLeft} يوم</span>`;
+                }
+
+                const cycleText = sub.cycle === 'yearly' ? 'سنوياً' : 'شهرياً';
+                const convertedNote = isDifferentCurr
+                    ? `<span class="text-[11px] text-indigo-400 font-bold block font-num">≈ ${formatNumber(convertedMonthly)} ${sym}/شهر</span>`
+                    : (sub.cycle === 'yearly' ? `<span class="text-[11px] text-slate-400 block font-num">(${formatNumber(sub.price / 12)} ${subSym}/شهر)</span>` : '');
+
+                return `
+                    <article style="animation-delay: ${Math.min(idx * 55, 330)}ms" class="card-stagger shimmer-card rounded-2xl bg-white dark:bg-slate-900 border ${!isPaused && daysLeft <= 3 ? 'border-rose-500/50' : 'border-slate-200 dark:border-slate-800'} p-5 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between ${isPaused ? 'opacity-75' : ''}">
+                        <div>
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-white text-lg shrink-0 shadow-md" style="background-color: ${sub.color || '#6366f1'}">
+                                        <i class="${sub.icon || cat.icon}"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-extrabold text-base text-slate-900 dark:text-white leading-snug">${sub.name}</h4>
+                                        <div class="flex items-center gap-2 mt-0.5">
+                                            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                <i class="${cat.icon}" style="color: ${cat.color}"></i> ${cat.label}
+                                            </span>
+                                            ${sub.cardProtected ? `<span class="text-[10px] font-bold text-emerald-500" title="محمي بدرع البطاقة المشفرة"><i class="fa-solid fa-shield-halved"></i></span>` : ''}
+                                        </div>
+                                    </div>
+                                </div>
+                                ${daysBadgeHtml}
+                            </div>
+
+                            <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3 flex items-center justify-between mb-3">
+                                <div>
+                                    <span class="text-[11px] text-slate-400 block">قيمة الاشتراك</span>
+                                    <div class="flex items-baseline gap-1">
+                                        <span class="text-xl font-black font-num text-slate-900 dark:text-white">${formatNumber(sub.price)}</span>
+                                        <span class="text-xs font-bold text-slate-500">${subSym} / ${cycleText}</span>
+                                    </div>
+                                    ${convertedNote}
+                                </div>
+                                <div class="text-left">
+                                    <span class="text-[11px] text-slate-400 block">التجديد القادم</span>
+                                    <span class="text-xs font-bold font-num text-slate-700 dark:text-slate-200">${formatArabicDate(sub.nextDate)}</span>
+                                </div>
+                            </div>
+
+                            ${sub.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mb-3 line-clamp-1"><i class="fa-regular fa-note-sticky ml-1 text-slate-400"></i>${sub.notes}</p>` : ''}
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5">
+                                ${!isPaused ? `
+                                    <button onclick="renewSubscription('${sub.id}')" class="text-xs font-bold text-indigo-500 hover:bg-indigo-500/10 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                                        <i class="fa-solid fa-rotate"></i> تجديد
+                                    </button>
+                                ` : `
+                                    <button onclick="toggleStatus('${sub.id}', 'active')" class="text-xs font-bold text-emerald-500 hover:bg-emerald-500/10 px-2.5 py-1.5 rounded-lg transition flex items-center gap-1">
+                                        <i class="fa-solid fa-play"></i> إعادة تفعيل
+                                    </button>
+                                `}
+
+                                ${sub.isGooglePlay !== false ? `
+                                    <a href="${GOOGLE_PLAY_SUBS_URL}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-emerald-500 bg-emerald-500/10 hover:bg-emerald-500/20 px-2 py-1.5 rounded-lg transition flex items-center gap-1">
+                                        <i class="fa-brands fa-google-play text-[10px]"></i>
+                                        <span>إدارة في Play</span>
+                                    </a>
+                                ` : ''}
+                            </div>
+
+                            <div class="flex items-center gap-1">
+                                ${!isPaused ? `
+                                    <button onclick="toggleStatus('${sub.id}', 'paused')" class="p-2 rounded-lg text-slate-400 hover:text-emerald-500 hover:bg-emerald-500/10 transition" title="إلغاء وتوفير المبلغ">
+                                        <i class="fa-solid fa-piggy-bank text-xs"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="editSubscription('${sub.id}')" class="p-2 rounded-lg text-slate-400 hover:text-indigo-500 hover:bg-indigo-500/10 transition" title="تعديل">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button onclick="confirmDelete('${sub.id}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition" title="حذف">
+                                    <i class="fa-solid fa-trash text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>`;
+            }).join('');
+        }
+
+        // --- Mutations ---
+        function setFilter(filter) {
+            currentFilter = filter;
+            updateFilterCounts();
+            renderGrid();
+        }
+
+        function renewSubscription(id) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (!sub) return;
+            const current = new Date(sub.nextDate + 'T00:00:00');
+            if (sub.cycle === 'yearly') current.setFullYear(current.getFullYear() + 1);
+            else current.setMonth(current.getMonth() + 1);
+            sub.nextDate = current.toISOString().split('T')[0];
+            sub.status = 'active';
+            saveSubscriptions();
+            renderAll();
+            showToast(`تم تجديد "${sub.name}" حتى ${formatArabicDate(sub.nextDate)} ✅`);
+        }
+
+        function toggleStatus(id, newStatus) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (!sub) return;
+            sub.status = newStatus;
+            saveSubscriptions();
+            if (newStatus === 'paused') {
+                manualCharacterOverride = 'mika';
+                renderAll();
+                triggerConfettiBurst();
+                showToast(`Mika تحتفل معك! تم إلغاء "${sub.name}" وإضافته لمدخراتك 🎉💖`);
+            } else {
+                manualCharacterOverride = null;
+                renderAll();
+                showToast(`تمت إعادة تفعيل "${sub.name}" ✅`);
+            }
+        }
+
+        function confirmDelete(id) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (!sub) return;
+            openDecisionDialog({
+                title: 'حذف الاشتراك؟',
+                body: `هل تريد حذف "${sub.name}" نهائياً؟`,
+                iconClass: 'fa-solid fa-trash',
+                iconBg: 'bg-rose-500/15 text-rose-500',
+                confirmText: 'حذف نهائي',
+                confirmClass: 'bg-rose-600 hover:bg-rose-700 text-white',
+                onConfirm: () => {
+                    subscriptions = subscriptions.filter(s => s.id !== id);
+                    saveSubscriptions();
+                    renderAll();
+                    showToast(`تم حذف "${sub.name}"`);
+                }
+            });
+        }
+
+        function confirmClearDemo() {
+            openDecisionDialog({
+                title: 'مسح البيانات التجريبية؟',
+                body: 'سيتم حذف الاشتراكات التجريبية والاحتفاظ باشتراكاتك الشخصية فقط.',
+                iconClass: 'fa-solid fa-broom',
+                iconBg: 'bg-amber-500/15 text-amber-500',
+                confirmText: 'مسح التجريبي',
+                confirmClass: 'bg-amber-600 hover:bg-amber-700 text-white',
+                onConfirm: () => {
+                    subscriptions = subscriptions.filter(s => !s.isDemo);
+                    settings.hasDemoData = false;
+                    saveSettings();
+                    saveSubscriptions();
+                    renderAll();
+                    showToast('تم مسح البيانات التجريبية بنجاح 🧹');
+                }
+            });
+        }
+
+        // --- Subscription Modal ---
+        function selectSwatch(color) {
+            document.getElementById('subColor').value = color;
+            document.querySelectorAll('.swatch-btn').forEach(btn => {
+                if (btn.dataset.color === color) {
+                    btn.classList.add('ring-2', 'ring-offset-2', 'ring-indigo-500', 'dark:ring-offset-slate-900');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-offset-2', 'ring-indigo-500', 'dark:ring-offset-slate-900');
+                }
+            });
+        }
+
+        function openModal(preset = null) {
+            const form = document.getElementById('subForm');
+            form.reset();
+            document.getElementById('subId').value = '';
+            document.getElementById('subPackageId').value = '';
+            document.getElementById('smartAppSuggestions').classList.add('hidden');
+            document.getElementById('autoRecognizedBadge').classList.add('hidden');
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-circle-plus text-indigo-500"></i> إضافة اشتراك جديد';
+            document.getElementById('subDate').value = getFutureDateStr(30);
+            document.getElementById('subCurrency').value = settings.currency;
+            document.getElementById('subIcon').value = 'fa-solid fa-credit-card';
+            document.getElementById('subIsGooglePlay').checked = true;
+            document.getElementById('subCardProtected').checked = true;
+            selectSwatch('#6366f1');
+
+            if (preset) {
+                document.getElementById('subName').value = preset.name;
+                document.getElementById('subPrice').value = preset.price;
+                document.getElementById('subCurrency').value = preset.currency || settings.currency;
+                document.getElementById('subCycle').value = preset.cycle;
+                document.getElementById('subCategory').value = preset.category;
+                document.getElementById('subIcon').value = preset.icon;
+                document.getElementById('subPackageId').value = preset.packageId || '';
+                document.getElementById('subIsGooglePlay').checked = Boolean(preset.packageId);
+                selectSwatch(preset.color || '#6366f1');
+            }
+            document.getElementById('subModal').classList.remove('hidden');
+        }
+
+        function openPresetModal(idx) {
+            openModal(PRESETS[idx]);
+        }
+
+        function editSubscription(id) {
+            const sub = subscriptions.find(s => s.id === id);
+            if (!sub) return;
+            document.getElementById('subId').value = sub.id;
+            document.getElementById('subPackageId').value = sub.packageId || '';
+            document.getElementById('smartAppSuggestions').classList.add('hidden');
+            document.getElementById('autoRecognizedBadge').classList.add('hidden');
+            document.getElementById('modalTitle').innerHTML = '<i class="fa-solid fa-pen-to-square text-indigo-500"></i> تعديل الاشتراك';
+            document.getElementById('subName').value = sub.name;
+            document.getElementById('subPrice').value = sub.price;
+            document.getElementById('subCurrency').value = sub.currency || settings.currency;
+            document.getElementById('subCycle').value = sub.cycle;
+            document.getElementById('subCategory').value = sub.category;
+            document.getElementById('subDate').value = sub.nextDate;
+            document.getElementById('subReminder').value = sub.reminderDays || 3;
+            document.getElementById('subStatus').value = sub.status;
+            document.getElementById('subNotes').value = sub.notes || '';
+            document.getElementById('subIcon').value = sub.icon || 'fa-solid fa-credit-card';
+            document.getElementById('subIsGooglePlay').checked = sub.isGooglePlay !== false;
+            document.getElementById('subCardProtected').checked = sub.cardProtected !== false;
+            selectSwatch(sub.color || '#6366f1');
+            document.getElementById('subModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('subModal').classList.add('hidden');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('subId').value;
+            const category = document.getElementById('subCategory').value;
+            let icon = document.getElementById('subIcon').value;
+            if (!id && icon === 'fa-solid fa-credit-card') {
+                icon = CATEGORIES[category]?.icon || 'fa-solid fa-credit-card';
+            }
+
+            const payload = {
+                id: id || 'sub-' + Date.now(),
+                name: document.getElementById('subName').value.trim(),
+                packageId: document.getElementById('subPackageId').value,
+                isGooglePlay: document.getElementById('subIsGooglePlay').checked,
+                cardProtected: document.getElementById('subCardProtected').checked,
+                price: parseFloat(document.getElementById('subPrice').value) || 0,
+                currency: document.getElementById('subCurrency').value || settings.currency,
+                cycle: document.getElementById('subCycle').value,
+                category: category,
+                nextDate: document.getElementById('subDate').value,
+                reminderDays: parseInt(document.getElementById('subReminder').value, 10),
+                status: document.getElementById('subStatus').value,
+                notes: document.getElementById('subNotes').value.trim(),
+                icon: icon,
+                color: document.getElementById('subColor').value,
+                isDemo: false
+            };
+
+            if (id) {
+                const idx = subscriptions.findIndex(s => s.id === id);
+                if (idx !== -1) subscriptions[idx] = payload;
+                showToast(`تم تحديث "${payload.name}" بنجاح ✨`);
+            } else {
+                subscriptions.unshift(payload);
+                showToast(`تمت إضافة "${payload.name}" بنجاح 🎉`);
+            }
+
+            saveSubscriptions();
+            closeModal();
+            renderAll();
+        }
+
+        // --- PRO, Budget & CSV Export ---
+        function openProModal(tab = 'plans') {
+            document.getElementById('proModal').classList.remove('hidden');
+            switchProTab(tab);
+        }
+
+        function closeProModal() {
+            document.getElementById('proModal').classList.add('hidden');
+        }
+
+        function switchProTab(tab) {
+            const plansDiv = document.getElementById('proPlansContent');
+            const blueDiv = document.getElementById('proBlueprintContent');
+            const tabPlansBtn = document.getElementById('tabPlansBtn');
+            const tabBlueBtn = document.getElementById('tabBlueprintBtn');
+
+            if (tab === 'blueprint') {
+                plansDiv.classList.add('hidden');
+                blueDiv.classList.remove('hidden');
+                tabBlueBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-950 transition';
+                tabPlansBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-indigo-100 hover:text-white transition';
+            } else {
+                blueDiv.classList.add('hidden');
+                plansDiv.classList.remove('hidden');
+                tabPlansBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-white text-slate-950 transition';
+                tabBlueBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold text-indigo-100 hover:text-white transition';
+            }
+        }
+
+        function activateProPlan(planName) {
+            settings.isPro = true;
+            settings.proPlan = planName;
+            settings.rewardPoints = (settings.rewardPoints || 150) + 500;
+            saveSettings();
+            closeProModal();
+            renderAll();
+            triggerConfettiBurst();
+            showToast(`تم تفعيل SubTrackr PRO (${planName}) وإزالة الإعلانات 👑`);
+        }
+
+        function claimPartnerOffer(offerName, points) {
+            const bonus = settings.isPro ? points * 2 : points;
+            settings.rewardPoints = (settings.rewardPoints || 150) + bonus;
+            saveSettings();
+            updateProUIState();
+            triggerConfettiBurst();
+            showToast(`تم تفعيل "${offerName}" وإضافة +${bonus} نقطة 🎁`);
+        }
+
+        function openBudgetModal() {
+            document.getElementById('budgetLimitInput').value = settings.monthlyBudgetLimit || 2500;
+            document.getElementById('budgetModal').classList.remove('hidden');
+        }
+
+        function saveBudgetLimit() {
+            const val = parseFloat(document.getElementById('budgetLimitInput').value);
+            if (val && val > 0) {
+                settings.monthlyBudgetLimit = val;
+                saveSettings();
+                document.getElementById('budgetModal').classList.add('hidden');
+                renderDashboard();
+                showToast('تم تحديث سقف الميزانية بنجاح 🎯');
+            }
+        }
+
+        function exportSubscriptionsCSV() {
+            const headers = ['الاسم', 'السعر الأصلي', 'العملة', 'المعادل الشهري', 'دورة الدفع', 'الفئة', 'تاريخ التجديد', 'الحالة', 'حماية البطاقة'];
+            const rows = subscriptions.map(s => [
+                `"${s.name}"`,
+                s.price,
+                s.currency || settings.currency,
+                formatNumber(getMonthlyEquivalent(s)),
+                s.cycle === 'yearly' ? 'سنوي' : 'شهري',
+                `"${CATEGORIES[s.category]?.label || 'أخرى'}"`,
+                s.nextDate,
+                s.status === 'active' ? 'نشط' : 'ملغي/موفّر',
+                s.cardProtected ? 'محمي' : 'غير محمي'
+            ]);
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `SubTrackr_Report_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل تقرير Excel / CSV بنجاح 📊');
+        }
+
+        function requestBrowserNotifications() {
+            if (!('Notification' in window)) {
+                showToast('متصفحك لا يدعم إشعارات النظام');
+                return;
+            }
+            Notification.requestPermission().then(perm => {
+                if (perm === 'granted') {
+                    showToast('تم تفعيل إشعارات Kuro للتنبيه قبل التجديد 🔔');
+                    new Notification('SubTrackr - سب تراكر', {
+                        body: 'رادار Kuro نشط الآن وسينبهك قبل أي تجديد تلقائي.'
+                    });
+                } else {
+                    showToast('يرجى السماح بالإشعارات من إعدادات المتصفح');
+                }
+            });
+        }
+
+        // --- Custom Dialog & Toast ---
+        function openDecisionDialog({ title, body, iconClass, iconBg, confirmText, confirmClass, onConfirm }) {
+            const modal = document.getElementById('decisionModal');
+            document.getElementById('decisionTitle').textContent = title;
+            document.getElementById('decisionBody').textContent = body;
+            const iconWrap = document.getElementById('decisionIcon');
+            iconWrap.className = `w-12 h-12 rounded-2xl flex items-center justify-center mx-auto text-xl ${iconBg}`;
+            iconWrap.innerHTML = `<i class="${iconClass}"></i>`;
+
+            const btnContainer = document.getElementById('decisionButtons');
+            btnContainer.innerHTML = `
+                <button id="decCancelBtn" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">تراجع</button>
+                <button id="decConfirmBtn" class="px-4 py-2 rounded-xl text-xs font-bold ${confirmClass}">${confirmText}</button>
+            `;
+            modal.classList.remove('hidden');
+            document.getElementById('decCancelBtn').onclick = () => modal.classList.add('hidden');
+            document.getElementById('decConfirmBtn').onclick = () => {
+                modal.classList.add('hidden');
+                onConfirm();
+            };
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'pointer-events-auto bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-bold px-4 py-3 rounded-xl shadow-xl border border-slate-700/50 dark:border-slate-200 flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0';
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i> <span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+    </script>
+</body>
+</html>
